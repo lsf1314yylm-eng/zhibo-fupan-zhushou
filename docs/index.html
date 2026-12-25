@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="逐刻网页版实录。用两场合成直播演示本机语音转写、画面识别、经营复盘和话术收藏。">
+<title>逐刻 · 直播复盘助手演示</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.7 system-ui,"Microsoft YaHei",sans-serif;color:#132c40;background:#f2f7f9}
+main{max-width:1190px;margin:auto;padding:22px 4vw 40px}
+nav,footer{display:flex;align-items:center;gap:20px;flex-wrap:wrap}
+nav strong{margin-right:auto;font-size:23px;letter-spacing:2px}
+a{color:#007466;text-decoration:none;font-weight:600}a:hover{text-decoration:underline}
+.try{background:#007669;color:white;padding:8px 18px;border-radius:8px}
+article{display:grid;grid-template-columns:minmax(0,1fr) 282px;gap:32px;margin:35px 0 26px;align-items:center}
+video{display:block;width:100%;background:#102639;aspect-ratio:1440/1040;border-radius:12px;box-shadow:0 12px 36px #0b344418}
+h1{font-size:30px;line-height:1.35;margin:8px 0 12px;letter-spacing:-.5px}
+p,footer{color:#466176;font-size:14px}span{font-weight:650;color:#007466;font-size:14px}
+button{display:block;width:100%;text-align:left;cursor:pointer;border:0;border-top:1px solid #d4e3ea;background:none;padding:11px 0;color:#132c40;font:inherit;font-size:15px}
+button span{display:inline-block;width:58px}button:hover{color:#007466;background:#e4f3ef}
+footer{border-top:1px solid #d4e3ea;padding-top:16px}
+@media(max-width:880px){article{grid-template-columns:1fr;margin:18px 0;gap:20px}nav,footer{gap:12px;font-size:14px}h1{font-size:24px}.try{padding:6px 12px}main{padding-top:14px}}
+</style>
+</head>
+<body>
+<main>
+<nav><strong>逐刻</strong><a href="https://github.com/lsf1314yylm-eng/zhibo-fupan-zhushou">项目源码</a><a href="https://github.com/lsf1314yylm-eng/zhibo-fupan-zhushou/blob/main/docs/guide.md">使用说明</a><a class="try" href="https://zhuke-live-review.turfycello64.chatgpt.site/">打开网页版</a></nav>
+<article>
+<video controls playsinline preload="metadata" poster="overview.png" aria-label="逐刻网页版操作实录，画面下方有中文字幕" src="demo.mp4"></video>
+<section>
+<span>操作实录　01:33</span>
+<h1>报价后人少了，<br>为什么订单反而多了？</h1>
+<p>跟着两场合成直播，从主播原话和观众评论查到进出与成交。点击下列时间可跳转播放。</p>
+<button data-t="0"><span>00:00</span>只导入录像，本机转写</button>
+<button data-t="9"><span>00:09</span>识别弹幕，千问核对原话</button>
+<button data-t="35"><span>00:35</span>导入另一场录像和后台表</button>
+<button data-t="45"><span>00:45</span>核对 5 笔支付与流量变化</button>
+<button data-t="57"><span>00:57</span>回看报价，收藏意向话术</button>
+<button data-t="81"><span>01:21</span>小鹅通模拟联调</button>
+</section>
+</article>
+<footer><a href="demo.mp4" download>下载演示 MP4</a><a href="ocr-sample.mp4" download>下载测试录像</a><a href="https://github.com/lsf1314yylm-eng/zhibo-fupan-zhushou/blob/main/docs/validation.md">查看复验记录</a></footer>
+<p>录自网页版，使用合成素材和本机已有的模型文件。无声实录附字幕，等待过程有剪辑和加速。平台联调使用模拟数据。</p>
+</main>
+<script>
+const player=document.querySelector('video')
+for(const button of document.querySelectorAll('button[data-t]')){
+  button.onclick=()=>{player.currentTime=Number(button.dataset.t);player.play()}
+}
+</script>
+</body>
+</html>
