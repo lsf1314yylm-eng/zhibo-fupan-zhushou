@@ -1,3 +1,4 @@
+import {RoleCurves} from './RoleCurves'
 import {Executive,Pulse} from './Executive'
 import { useState } from 'react'
 import { Quality } from './Quality'
@@ -127,6 +128,7 @@ function Sales({data,seek}:Props){
 const views:Record<string,{keys:string[];lines:Metric[]}> = {
   经营视角:{keys:['orders','leaves','enters'],lines:['online']},
   运营视角:{keys:['comments','rate','retention'],lines:['online','comments','leaves']},
+  技术推流:{keys:['net','leaves'],lines:['online','net']},
   投流视角:{keys:['ads','enters','leaves'],lines:['online','spend','enters']}
 }
 const focusNames:Record<string,string>={orders:'成交最密集',enters:'进人最集中',leaves:'掉人最集中',comments:'互动最密集',retention:'留人参考最高',rate:'流失强度最高',ads:'投放消耗最高',net:'在线波动最大'}
@@ -184,6 +186,7 @@ export function Overview({data,seek,changeStep,addNote,showBook,save}:Props & Tr
       {data.mode==='own' && <div className="toggle" aria-label="复盘视角">{Object.keys(views).map(name=>
         <button key={name} aria-pressed={view===name} onClick={()=>setView(name)}>{name}</button>)}</div>}
     </div>
+    <RoleCurves data={data} view={view} seek={seek}/>
     <div className="analysis-grid">
       <Trend key={view} data={data} seek={seek} changeStep={changeStep} initialLines={views[view].lines} onSelect={span=>seek(span.t,span)}
         onEvent={(key,t)=>seek(t,events(data).find(e=>e.kind===key))}/>

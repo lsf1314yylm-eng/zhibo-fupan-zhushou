@@ -7,13 +7,14 @@ export type Marker = {t:number; role:string; label:string; detail:string}
 export type ReviewBook = {notes:Note[]; done:string[]; markers?:Marker[]; plans?:import('./decisions').Plan[]}
 export type HistoryItem = {id:string; title:string; platform:string; mode:Mode; start:string; duration:number}
 export type Row = {
+  bitrate?:number;fps?:number;dropPct?:number;outages?:number
   asr?:'SenseVoiceSmall'|'Whisper Tiny'
   originalText?:string;stage?:string
   t:number; end?:number; text?:string; comment?:string; source:string; quality?:string; interval?:number
   orders?:number; online?:number; revenue?:number; enters?:number; leaves?:number; spend?:number; channel?:string
 }
 export type Metric = 'online'|'enters'|'leaves'|'comments'|'orders'|'spend'|'net'
-export type Bin = Record<Metric,number|null> & {t:number; rate:number|null; channel?:string}
+export type Bin = Record<Metric,number|null> & {t:number; revenue?:number|null; rate:number|null; channel?:string}
 export type Stage = {t:number; end:number; name:string}
 export type Finding = {fact:string; reason:string; advice:string; t:number; role:string}
 export type Briefing = Finding & Span & {title:string;context:string;quotes:(Span & {text:string})[];evidence:{t:number;text:string}[];paidAt?:number}

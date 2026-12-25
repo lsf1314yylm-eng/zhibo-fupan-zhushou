@@ -225,7 +225,7 @@ function App(){
       }}/>}
     <div className="shell">
       <aside inert={!!busy}>
-        <button className="brand" aria-label="返回首页" disabled={locked} onClick={()=>{navigate('report');setHome(true)}}><span><Activity size={26}/></span><strong>逐刻</strong><small>经营诊断</small></button>
+        <button className="brand" title="返回首页" aria-label="返回首页" disabled={locked} onClick={()=>{navigate('report');setHome(true)}}><span><Activity size={26}/></span><strong>逐刻</strong><small>经营诊断</small></button>
         <select aria-label="切换场次" className="mobile-switch" disabled={locked} value={data?.id} onChange={e=>open(e.target.value)}>
           <option value="demo">演示场次</option>{history.map(h=><option key={h.id} value={h.id}>{h.title}</option>)}
         </select>

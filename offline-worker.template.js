@@ -10,7 +10,7 @@ self.addEventListener('install',event=>event.waitUntil((async()=>{
       const path=assets[next++]
       // The cache name includes this build's digest. Keep successful downloads on retry.
       if(!await store.match(path)){
-        const r=await fetch(path,{cache:'reload'})
+        const r=await fetch(path==='/index.html'?'/':path,{cache:'reload'})
         if(!r.ok||(!path.endsWith('.html')&&r.headers.get('content-type')?.includes('text/html')))throw Error(path)
         await store.put(path,r)
       }
@@ -33,6 +33,10 @@ self.addEventListener('fetch',event=>{
   if(req.method!=='GET'||url.origin!==location.origin||!paths.has(path)||req.headers.has('range'))return
   event.respondWith((async()=>{
     const cache=await caches.open(batch)
-    return await cache.match(path)??fetch(req)
+    const hit=await cache.match(path)
+    if(!hit)return fetch(req)
+    // Navigations in manual redirect mode cannot use a followed redirect response.
+    if(req.mode==='navigate'&&hit.redirected)return new Response(hit.body,{headers:hit.headers,status:hit.status})
+    return hit
   })())
 })

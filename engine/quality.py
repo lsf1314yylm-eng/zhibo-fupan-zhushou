@@ -8,7 +8,8 @@ from ingest import mask
 
 _BUSINESS = {"enters": "进场人数", "leaves": "离场人数", "orders": "成交订单",
              "revenue": "成交额", "spend": "投放消耗"}
-_LABELS = {**_BUSINESS, "online": "在线人数", "viewers": "观看人数", "text": "字幕"}
+_LABELS = {**_BUSINESS, "bitrate": "推流码率", "fps": "帧率", "dropPct": "丢帧率", "outages": "断流次数",
+            "online": "在线人数", "viewers": "观看人数", "text": "字幕"}
 
 
 def _overlap(samples, t, end):
@@ -116,7 +117,7 @@ def reconcile(primary, observations, mode, duration):
             screen = observed or source == "画面识别"
             low = row.get("quality") == "low"
             data, ref = {}, {}
-            for key in ("online", "viewers") if mode == "own" and not screen else ("online",):
+            for key in ("online", "viewers", "bitrate", "fps", "dropPct", "outages") if mode == "own" and not screen else ("online",):
                 value = row.get(key)
                 if value is None:
                     continue

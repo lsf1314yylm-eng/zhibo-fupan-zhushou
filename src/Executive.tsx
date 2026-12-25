@@ -74,10 +74,10 @@ export function Pulse({data,seek}:{data:Session;seek?:(t:number)=>void}){
       <div><div style={{width:n/durations[0][1]*100+'%'}}/></div><b>{time(n)}</b></div>)}</section>
   }
   return <section className="exec-pulse">
-    <div className="exec-line"><strong>全场走势</strong><small>每 {data.step} 秒一段，长场次按组展示峰值。空白表示缺数据。</small></div>
+    <div className="exec-line"><strong>全场走势</strong><small>横轴为开播后时间，纵轴为对应指标。每 {data.step} 秒一段，长场次按组展示峰值，空白表示缺数据。</small></div>
     <div className="exec-charts">
       {items.map(({key,label,bars,t,max,color})=>{
-        const body=<><div className="exec-line"><b>{label}</b><span style={{color}}>峰值 {key==='spend'?'¥':''}{number(max)}　{time(t)}</span></div>
+        const body=<><div className="exec-line"><b>{label}（{{online:'人',enters:'人次',leaves:'人次',orders:'单',spend:'元',comments:'条'}[key]}）</b><span style={{color}}>峰值 {key==='spend'?'¥':''}{number(max)}　{time(t)}</span></div>
           <svg viewBox="0 0 360 42" width="100%" height="44" preserveAspectRatio="none" fill={color} role="img" aria-label={label+'趋势'}>
             <path stroke="#dbe4ea" d="M0 40H360 M0 20H360" strokeDasharray="3 3"/>{bars}</svg>
           <div className="exec-line"><small>00:00:00</small><small>{time(data.duration)}</small></div></>

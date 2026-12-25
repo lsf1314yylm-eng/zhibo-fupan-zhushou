@@ -91,7 +91,7 @@ export function Platforms({back,start}:{back:()=>void;start:(page:'capture'|'imp
   </div>
 }
 
-const labels:Record<string,string>={t:'时间',end:'结束时间',text:'话术',comment:'评论',online:'在线人数',viewers:'累计观看',
+const labels:Record<string,string>={bitrate:'码率(kbps)',fps:'帧率(fps)',dropPct:'丢帧率(%)',outages:'断流次数',t:'时间',end:'结束时间',text:'话术',comment:'评论',online:'在线人数',viewers:'累计观看',
   interval:'统计周期（秒）',interval_end:'区间结束',enters:'进入',leaves:'离开',channel:'流量来源',spend:'投流消耗（元）',
   orders:'支付订单数',revenue:'支付金额（元）',cum_enters:'累计进入',cum_leaves:'累计离开',cum_spend:'累计消耗（元）',
   order_id:'订单号',paid_at:'支付时间',payment_status:'支付状态',amount:'实付（元）',nickname:'昵称 · 脱敏',user_id:'用户 ID · 脱敏'}

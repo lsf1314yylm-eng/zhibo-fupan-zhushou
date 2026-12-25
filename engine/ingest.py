@@ -11,6 +11,10 @@ from pathlib import Path
 
 
 _ALIASES = {
+    "bitrate": "推流码率 码率 码率(kbps) 码率(kbit/s) 推流码率(kbps) bitratekbps bitrate(kbps)",
+    "fps": "帧率 推流帧率 视频帧率 帧率(fps) 推流帧率(fps)",
+    "dropPct": "丢帧率 丢帧率(%) 丢帧百分比 droppct droppedframespct",
+    "outages": "断流次数 断流事件 断流次数(次) disconnects",
     "t": ("time timestamp datetime seconds elapsed start starttime 时间 时间戳 开始 开始时间 相对时间 直播时间 开播时长 秒数 秒 时间秒 "
           "时间点 统计时间 数据时间 采样时间 采集时间 记录时间 起始时间 统计开始时间 统计起始时间 区间开始 区间开始时间 "
           "时段开始时间 直播相对时间 开播后时长 开播后秒数 评论时间 弹幕时间 发送时间 发言时间"),
@@ -99,9 +103,12 @@ def _seconds(value, start):
 
 def _number(value, key, warnings, line):
     raw = str(value).strip().lstrip("¥￥")
+    if key == "dropPct":
+        raw = raw.removesuffix("%").removesuffix("％").strip()
     if re.fullmatch(r"(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?", raw):
         number = float(raw.replace(",", ""))
-        if math.isfinite(number) and (key in ("spend", "revenue") or number.is_integer()):
+        if (math.isfinite(number) and (key != "dropPct" or number <= 100)
+                and (key in ("spend", "revenue", "bitrate", "fps", "dropPct") or number.is_integer())):
             return number
     warnings.append(f"第{line}行有无效数值，已忽略该项")
 
@@ -185,7 +192,7 @@ def _observation(cells, t, start, offset, mode, warnings, line):
         if not re.match(r"^(?:今天|明天|今晚|明晚|早上|上午|中午|下午|晚上)?\s*(?:[01]?\d|2[0-3])[:：][0-5]\d(?!\d)", comment):
             comment = re.sub(r"^[^:：\n]{1,24}[:：]\s*(?=\S)", "", comment)
         data["comment"] = mask(comment)
-    for key in ("online", "viewers") if mode == "own" else ("online",):
+    for key in ("online", "viewers", "bitrate", "fps", "dropPct", "outages") if mode == "own" else ("online",):
         if key in cells:
             number = _number(cells[key], key, warnings, line)
             if number is not None:

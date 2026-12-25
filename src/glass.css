@@ -94,3 +94,55 @@
   .shell aside .sample:not(.topic-entry):not([aria-current]){display:flex;justify-content:center;margin:0;border:1px solid #ffffff36}
 }
 @media print{.gl-home{display:none!important}}
+
+.gl-home .gl-graph{grid-column:2;grid-row:1/3;min-width:0}
+.gl-graph .gl-preview{width:100%;padding:5% 6%;gap:10px}
+.gl-home .gl-plot{height:clamp(78px,6.7vw,105px)}
+.gl-home .gl-axes,.gl-home .gl-ticks{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-variant-numeric:tabular-nums;gap:6px;color:#e3ebff}
+.gl-home .gl-axes span:first-child{color:#7ff6df}
+.gl-home .gl-home-x{font-size:12px;text-align:center;color:#e3ebff}
+.gl-home .gl-value{font-size:clamp(27px,2.6vw,40px)}
+.phase-links{margin-top:13px;min-width:0}
+.phase-head{display:flex;align-items:center;gap:5px;font-size:13px;margin-bottom:7px}
+.phase-head small{margin-right:auto;font-size:11px}
+.phase-head button{width:26px;height:24px;display:grid;place-content:center;border-radius:9px;background:#7a88ac20}
+.phase-head svg{height:15px;width:15px}
+.gl-home .phase-head small{color:#e0e6fb}
+.phase-strip{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x proximity;padding:3px 2px 7px;scrollbar-width:thin;scrollbar-color:#95a1bf75 transparent}
+.phase-strip button,.gl-home .phase-strip button{flex:none;display:grid;text-align:left;gap:1px;color:#fff;border-radius:11px;padding:7px 12px;scroll-snap-align:start;border:1px solid #ffffff47;box-shadow:inset 0 1px 3px #fff2}
+.phase-strip button:hover:not(:disabled){color:#fff;filter:brightness(1.14)}
+.phase-strip button[aria-current=time]{outline:2px solid #202a45;outline-offset:1px}
+.phase-strip button b{font-size:13px}
+.phase-strip button time{color:white;font-size:11px}
+.axis-units{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:12px;color:#364d69;margin-top:9px}
+.axis-units+div.chart-wrap{margin-top:2px}
+.axis-x{text-align:center;font-size:12px;color:#526986;padding-top:4px}
+@media screen and (max-width:760px){
+  .gl-home .gl-graph{grid-column:1;grid-row:auto}
+  .gl-home .gl-graph .gl-preview{gap:8px;padding:16px}
+  .gl-home .gl-legend{gap:6px}
+  .gl-home .gl-legend small{display:none}
+  .gl-home .gl-axes,.gl-home .gl-ticks{font-size:11px}
+}
+
+.role-curves h2{flex-wrap:wrap}
+.role-curves p{font-size:13px;color:#55667b;margin-top:8px}
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,345px),1fr));gap:14px;margin-top:15px}
+.metric-card{background:#f7f9ff;border:1px solid #e2e6f1;border-radius:15px;padding:14px;min-width:0}
+.metric-card>div{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap;font-size:13px}
+.metric-card button{display:block;width:calc(100% - 51px);margin:12px 0 5px 51px;position:relative;cursor:crosshair}
+.metric-card button svg{width:100%;height:86px;overflow:visible}
+.metric-card button span{position:absolute;right:calc(100% + 7px);font-size:11px;color:#54687e}
+.metric-max{top:-3px}.metric-min{bottom:0}
+.metric-card time{font-size:11px}
+.gl-frame,.gl-hero,.gl-graph,.gl-content,.phase-links,.phase-strip{min-width:0}
+.gl-home{grid-template-columns:minmax(0,1fr)}
+.shell .view-bar .toggle{flex-wrap:wrap;max-width:100%;height:auto}
+.shell .role-curves{overflow:visible}
+.gl-links,.gl-menu,.gl-logo{flex:none}
+@media(max-width:520px){
+  .shell .view-bar .toggle{display:grid;grid-template-columns:1fr 1fr;width:100%}
+  .shell .view-bar .toggle button{text-align:center}
+  .gl-home .gl-axes{font-size:10px}
+  .gl-home .gl-graph .gl-preview{border-radius:21px}
+}
