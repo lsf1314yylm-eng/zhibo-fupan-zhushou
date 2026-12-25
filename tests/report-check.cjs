@@ -24,7 +24,7 @@ const {chromium,_electron}=require('playwright-core')
   await p.waitForSelector('.dashboard .executive',{timeout:70000})
   assert.ok(await p.locator('.exec-charts svg').count()>=2)
   await p.screenshot({path:path.join(folder,'owner.png')})
-  const download=web?p.waitForEvent('download',{timeout:80000}):null
+  const download=web?p.waitForEvent('download',{timeout:target.startsWith('https:')?1200000:80000}):null
   await click('导出 Excel')
   if(download)await (await download).saveAs(xlsx)
   await p.getByText('Excel 已导出').first().waitFor({timeout:30000})

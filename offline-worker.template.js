@@ -4,13 +4,20 @@ const assets = __ASSET_URLS__
 const paths = new Set(assets)
 self.addEventListener('install',event=>event.waitUntil((async()=>{
   const store=await caches.open(batch)
-  let next=0
+  let next=0,done=0
   async function fill(){
     while(next<assets.length){
       const path=assets[next++]
-      const r=await fetch(path,{cache:'reload'})
-      if(!r.ok||(!path.endsWith('.html')&&r.headers.get('content-type')?.includes('text/html')))throw Error(path)
-      await store.put(path,r)
+      // The cache name includes this build's digest. Keep successful downloads on retry.
+      if(!await store.match(path)){
+        const r=await fetch(path,{cache:'reload'})
+        if(!r.ok||(!path.endsWith('.html')&&r.headers.get('content-type')?.includes('text/html')))throw Error(path)
+        await store.put(path,r)
+      }
+      done++
+      for(const client of await self.clients.matchAll({includeUncontrolled:true,type:'window'})){
+        client.postMessage({type:'offline-progress',done,total:assets.length})
+      }
     }
   }
   await Promise.all([fill(),fill(),fill()])
