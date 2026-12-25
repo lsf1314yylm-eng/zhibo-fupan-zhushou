@@ -73,10 +73,11 @@ export function RoleCurves({data,view,seek}:{data:Session;view:string;seek:(t:nu
   const available=curves.filter(c=>c.points.some(p=>p.v!=null))
   return <section className="box role-curves">
     <h2>{technical?'推流质量':ads?'投放与成交':'直播运营'}<small>{technical?'监控采样时点':'每 '+data.step+' 秒'} · 点击曲线回看对应时刻</small></h2>
-    <p>{technical?'仅使用自家推流监控导出。补传 CSV 或 Excel，表头为“时间、码率(kbps)、帧率(fps)、丢帧率(%)、断流次数”。时间按开播后时分秒填写，丢帧率填百分数，断流填本段次数。':
+    <p>{technical?'实时采集时连接推流软件的统计窗口。码率、帧率、丢帧率和断流次数取屏幕显示值，累计次数不跨时点相加。':
       ads?'成本按同一时段的消耗除以进场人次或支付单数计算。分母为零或缺数据时留空。同期支付与消耗比不代表广告归因收益。':
       '离开强度按时段内离开人次除以期初在线人数和进入人次之和计算。缺少进出明细时只看在线净变化。'}</p>
+    {trusted(data).some(r=>r.source?.includes(' · OCR '))&&<p>含后台画面识别读数。累计值按相邻采样差计算，缺失区间不补零。请对照原后台核实金额。</p>}
     {available.length?<div className="metric-grid">{available.map(c=><MiniCurve key={c.name} curve={c} duration={data.duration} seek={seek}/>)}</div>:
-      <p>{technical?'未导入推流监控数据，无法判断画面卡顿或断流。':'暂无可绘制的记录，请补充同场次数据。'}</p>}
+      <p>{technical?'没有可用的推流读数。请在实时采集时共享统计窗口，保持指标可见。':'暂无可绘制的记录，请补充同场次数据。'}</p>}
   </section>
 }

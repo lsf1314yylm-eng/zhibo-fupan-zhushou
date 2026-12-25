@@ -3,7 +3,7 @@ import {checkpoint,kinds,waitForMedia} from './resume'
 import type {RegionsConfig} from './Regions'
 
 type Line={text:string;box:number[];score:number;key?:'comment'|'text'|'online'|'metrics'}
-export type Frame={t:number;width:number;height:number;lines:Line[]}
+export type Frame={role?:Monitor;sample?:number;t:number;width:number;height:number;lines:Line[]}
 function detector(){
   let worker:Worker|undefined
   let closed=false
@@ -29,30 +29,50 @@ function detector(){
   }
 }
 
-export function observeWindow(video:HTMLVideoElement,started:number,read:(frame:Frame)=>Promise<void>,fail:()=>void){
-  const canvas=document.createElement('canvas')
-  const context=canvas.getContext('2d')!
+export type Monitor='dashboard'|'ads'|'stream'
+export function observeWindows(videos:Partial<Record<Monitor,HTMLVideoElement>>,started:number,
+    read:(role:Monitor,frame:Frame)=>Promise<void>,fail:(role:Monitor)=>void,miss:()=>void){
   const model=detector()
-  let stopped=false,timer=0
-  function stop(){stopped=true;clearTimeout(timer);model.close()}
-  async function tick(){
-    try{
-      const scale=Math.min(1,1280/Math.max(video.videoWidth,video.videoHeight))
+  let stopped=false,timer=0,pending=0
+  let work=Promise.resolve()
+  function tick(){
+    const t=Math.round(performance.now()-started)/1000
+    const slot=Math.floor(t/2)*2
+    const sample=t-slot<1&&slot%30===0
+    for(const role of Object.keys(videos) as Monitor[]){
+      const video=videos[role]!
+      const track=(video.srcObject as MediaStream|null)?.getVideoTracks()[0]
+      if(!track||track.readyState==='ended')continue
+      if(role==='ads'&&!sample||role==='stream'&&slot%6!==0)continue
+      if(track.muted||video.readyState<2||!video.videoWidth||pending>=(sample?6:3)){
+        if(sample||role==='stream')miss()
+        continue
+      }
+      // Freeze every source before any recognition. OCR latency cannot move the observation.
+      const canvas=document.createElement('canvas')
+      const scale=Math.min(1,1600/Math.max(video.videoWidth,video.videoHeight))
       const width=canvas.width=Math.round(video.videoWidth*scale)
       const height=canvas.height=Math.round(video.videoHeight*scale)
-      const t=Math.round(performance.now()-started)/1000
-      const track=(video.srcObject as MediaStream)?.getVideoTracks()[0]
-      if(!track||track.readyState==='ended')throw Error('共享已结束')
-      if(!track.muted&&video.readyState>=2&&width&&height){
-        context.drawImage(video,0,0,width,height)
+      canvas.getContext('2d')!.drawImage(video,0,0,width,height)
+      pending++
+      work=work.then(async()=>{
         const lines=await model.read(canvas)
-        if(!stopped)await read({t,width,height,lines})
-      }
-      if(!stopped)timer=window.setTimeout(tick,Math.max(0,2000-(performance.now()-started-t*1000)))
-    }catch{if(!stopped)fail();stop()}
+        if(!stopped)await read(role,{t,width,height,lines,role,sample:role==='stream'?t:sample?slot:undefined})
+      }).catch(()=>fail(role)).finally(()=>{pending--})
+    }
+    timer=window.setTimeout(tick,Math.max(2,(slot+2)*1000-(performance.now()-started)+5))
   }
-  void tick()
-  return stop
+  tick()
+  return async()=>{
+    clearTimeout(timer)
+    let limit=0
+    await Promise.race([work,new Promise<void>(done=>{
+      limit=window.setTimeout(()=>{miss();done()},120000)
+    })])
+    clearTimeout(limit)
+    stopped=true
+    model.close()
+  }
 }
 export async function scan(media:File,duration:number,progress:(s:string)=>void,mode='own',regions?:RegionsConfig){
   const work=await checkpoint<Frame>(media,mode,'ocr',progress,regions)

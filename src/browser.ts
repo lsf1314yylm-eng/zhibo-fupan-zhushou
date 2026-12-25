@@ -287,13 +287,14 @@ async function processInput(input:Input):Promise<Session>{
     regions=await savedRegions(media,mode).catch(()=>undefined)
   }
   let observations=input.windowRows?.length?input.windowRows:JSON.stringify(regions)===JSON.stringify(old?.regions)?old?.observations:undefined
-  if(media&&input.ocr&&!observations){
+  const auxiliaryOnly=input.windowRows?.length&&!input.windowRows.some(r=>r.comment||r.online!=null)
+  if(media&&input.ocr&&(!observations||auxiliaryOnly)){
     progress('正在加载 PP-OCRv5 检测和识别模型…')
     try{
       const {scan}=await import('./ocr')
       processed=true
       const frames=await scan(media,duration!,progress,mode,regions)
-      observations=await run<Row[]>('screen',{frames,mode})
+      observations=[...(observations??[]),...await run<Row[]>('screen',{frames,mode})]
     }catch(e){
       interrupted=true
       warnings.push('画面识别未完成。'+(e instanceof Error?e.message.slice(0,90):'')+' 可在「补传与校准」重试。')

@@ -17,7 +17,7 @@ pydist.mkdir(exist_ok=True)
 for name in ["pyodide.mjs","pyodide.asm.js","pyodide.asm.wasm","python_stdlib.zip","pyodide-lock.json"]:
     shutil.copyfile(Path("node_modules/pyodide")/name,pydist/name)
 with ZipFile(pydist/"review.zip","w",ZIP_DEFLATED) as bundle:
-    for name in ("web","ingest","analysis","topics","video","quality","platform_feed","workbook"):
+    for name in ("web","dashboard","ingest","analysis","topics","video","quality","platform_feed","workbook"):
         bundle.write("engine/"+name+".py",name+".py")
     for name in ("openpyxl","et_xmlfile","defusedxml"):
         dep=importlib.metadata.distribution(name)

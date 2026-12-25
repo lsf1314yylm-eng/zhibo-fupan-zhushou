@@ -58,7 +58,7 @@ export function Platforms({back,start}:{back:()=>void;start:(page:'capture'|'imp
     <section className="box port-connect">
       <div className="port-title"><h2><Plug/>{name} · 免密钥接入</h2><small>未连接官方账号</small></div>
       <div className="port-options">
-        <div><h3><MonitorPlay/>直播进行中</h3><p>共享已获授权的{windowName}，勾选共享音频。可另选{own?'评论区或数据看板':'公开评论区'}同步识别。</p>
+        <div><h3><MonitorPlay/>直播进行中</h3><p>共享已获授权的{windowName}，勾选共享音频。可另选{own?'直播后台、投流后台和推流软件统计窗口':'公开评论区'}同步识别。</p>
           <button className="primary" onClick={()=>start('capture',name,mode)}>接入直播窗口<ArrowRight/></button></div>
         <div><h3><FileSpreadsheet/>直播已结束</h3><p>{own?note:'仅分析公开话术、评论和可见在线人数。请先移除订单、投流和个人信息。'}</p>
           <button className="outline" onClick={()=>start('import',name,mode)}>导入本场数据<ArrowRight/></button></div>

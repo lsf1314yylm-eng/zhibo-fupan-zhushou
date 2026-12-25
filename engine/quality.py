@@ -1,5 +1,6 @@
 """Reconcile imported records with on-screen observations in the browser worker."""
 import re
+from dashboard import SOURCES
 from bisect import bisect_left, insort
 from collections import defaultdict
 
@@ -90,7 +91,7 @@ def _subtitle(spans, t, end, screen):
 
 
 def reconcile(primary, observations, mode, duration):
-    """Prefer exports per field. Keep OCR business figures out of every trusted window."""
+    """Prefer exports per field. Only explicit live dashboards may supply timed OCR metrics."""
     if mode not in ("own", "peer"):
         raise ValueError("无效的复盘模式")
     rows, warnings = [], []
@@ -115,9 +116,10 @@ def reconcile(primary, observations, mode, duration):
                 continue
             source = row.get("source") or ("画面识别" if observed else "导入")
             screen = observed or source == "画面识别"
+            monitor = observed and mode == "own" and source.startswith(tuple(s+" · OCR " for s in SOURCES.values()))
             low = row.get("quality") == "low"
             data, ref = {}, {}
-            for key in ("online", "viewers", "bitrate", "fps", "dropPct", "outages") if mode == "own" and not screen else ("online",):
+            for key in ("online", "viewers", "bitrate", "fps", "dropPct", "outages") if mode == "own" and (not screen or monitor) else ("online",):
                 value = row.get(key)
                 if value is None:
                     continue
@@ -168,7 +170,8 @@ def reconcile(primary, observations, mode, duration):
                             reason += f"，画面识别 {value:g} 仅供参考" if screen else f"，跳过 {value:g}"
                             conflicts[key].append(f"{_clock(t)}，{reason}")
                         continue
-                    if screen or low:
+                    reference = (screen and not monitor) or low
+                    if reference:
                         token = key, t, end
                         if token in references:
                             if references[token] != value:
@@ -180,7 +183,7 @@ def reconcile(primary, observations, mode, duration):
                         insort(samples[key], (t, end, value))
                         data[key] = value
                     if interval:
-                        (ref if screen or low else data)["interval"] = interval
+                        (ref if reference else data)["interval"] = interval
                 if row.get("channel") and not screen:
                     data["channel"] = row["channel"]
             if data:

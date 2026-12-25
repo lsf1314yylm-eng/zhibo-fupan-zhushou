@@ -319,7 +319,7 @@ function App(){
             </>}
             <label className="check"><input type="checkbox" disabled={locked} checked={input.ocr} onChange={event=>update({ocr:event.target.checked})}/>
               <b>识别画面中的弹幕、字幕和数字</b></label>
-            <small>PP-OCRv5 每 2 秒取样，进出、投流和成交的画面读数仅作参考，请导入后台明细核对。中断后重新选择原文件可继续识别。</small>
+            <small>{capture?'在下方分别共享窗口，逐刻用本机 OCR 读取可见指标。无需导表，未识别的数字留空。':'PP-OCRv5 每 2 秒取样，普通录像的经营读数仅供参考。中断后重新选择原文件可继续识别。'}</small>
             {file&&input.ocr&&!capture&&<Regions key={input.video||input.id} file={file} mode={input.mode} value={input.regions} onChange={regions=>update({regions:regions??{}})}/>}
             <small>可以补传评论、投流和订单表。资料保存在当前浏览器，清除网站数据会丢失本地记录。</small>
             <small>请仅处理有权录制和分析的内容。自动转写可能有误，请回听报价和重要承诺。</small>

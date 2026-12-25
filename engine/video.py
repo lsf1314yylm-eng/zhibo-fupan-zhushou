@@ -1,5 +1,6 @@
 """Browser adapter for the desktop PP-OCRv5 observations and Qwen review rubric."""
 import re
+import dashboard
 from collections import defaultdict
 from ingest import mask
 
@@ -70,6 +71,12 @@ def screen(frames, mode, live=False, state=None):
     last_online = state.get('last_online', -30)
     for frame in frames:
         t = frame['t']
+        role = frame.get("role") if live and mode == "own" else None
+        if role in dashboard.SOURCES:
+            if frame.get("sample") is not None:
+                rows.extend(dashboard.observe(frame["lines"], role, mode, frame["sample"], state.setdefault("dashboard", {})))
+            if role != "dashboard":
+                continue
         visible, metrics = set(), defaultdict(set)
         shape = (frame['height'],frame['width'])
         for item in frame['lines']:
@@ -78,12 +85,14 @@ def screen(frames, mode, live=False, state=None):
             line = item['text'].strip()
             region = item.get("key")
             metric = _metric(line, None if region=='metrics' else region, mode, t)
+            if role and (metric or _DASHBOARD.match(line)):
+                continue
             if metric:
                 name, value, interval = metric
                 metrics[name].add((value, interval))
                 continue
             words = _words(line, region, item['box'], shape)
-            if words:
+            if words and (not role or words[0] == "comment"):
                 key, value = words
                 value = mask(value).strip()
                 if value and (key,value) not in previous and (key,value) not in visible:
