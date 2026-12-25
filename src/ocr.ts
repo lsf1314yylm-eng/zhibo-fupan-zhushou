@@ -4,7 +4,7 @@ import type {RegionsConfig} from './Regions'
 
 type Line={text:string;box:number[];score:number;key?:'comment'|'text'|'online'|'metrics'}
 export type Frame={role?:Monitor;sample?:number;t:number;width:number;height:number;lines:Line[]}
-function detector(){
+function detector(timeout=120000){
   let worker:Worker|undefined
   let closed=false
   let cancel:(()=>void)|undefined
@@ -15,7 +15,7 @@ function detector(){
       if(closed){image.close();return []}
       return new Promise<Line[]>((resolve,reject)=>{
         worker??=new Worker('/ocr.js',{type:'module'})
-        const timer=setTimeout(()=>reject(Error('OCR 超时')),120000)
+        const timer=setTimeout(()=>reject(Error('OCR 超时')),timeout)
         cancel=()=>{clearTimeout(timer);resolve([])}
         worker.onmessage=({data})=>{
           clearTimeout(timer)
@@ -24,17 +24,29 @@ function detector(){
         }
         worker.onerror=()=>{clearTimeout(timer);reject(Error('识别组件加载失败'))}
         worker.postMessage(image,[image])
+      }).catch(error=>{
+        // A late reply from a timed-out worker must never be assigned to the next window.
+        worker?.terminate()
+        worker=undefined
+        throw error
       }).finally(()=>{cancel=undefined;image.close()})
     }
   }
 }
 
 export type Monitor='dashboard'|'ads'|'stream'
-export function observeWindows(videos:Partial<Record<Monitor,HTMLVideoElement>>,started:number,
+export function prepareMonitor(){
+  const model=detector(300000)
+  const blank=document.createElement('canvas')
+  // Load both OCR models and WebAssembly without reading any shared content.
+  const ready=model.read(blank).catch(()=>model.read(blank)).then(()=>true,()=>false)
+  return {model,ready}
+}
+export function observeWindows(monitor:ReturnType<typeof prepareMonitor>,videos:Partial<Record<Monitor,HTMLVideoElement>>,started:number,
     read:(role:Monitor,frame:Frame)=>Promise<void>,fail:(role:Monitor)=>void,miss:()=>void){
-  const model=detector()
+  const {model,ready}=monitor
   let stopped=false,timer=0,pending=0
-  let work=Promise.resolve()
+  let work=ready.then(()=>{})
   function tick(){
     const t=Math.round(performance.now()-started)/1000
     const slot=Math.floor(t/2)*2
@@ -44,7 +56,7 @@ export function observeWindows(videos:Partial<Record<Monitor,HTMLVideoElement>>,
       const track=(video.srcObject as MediaStream|null)?.getVideoTracks()[0]
       if(!track||track.readyState==='ended')continue
       if(role==='ads'&&!sample||role==='stream'&&slot%6!==0)continue
-      if(track.muted||video.readyState<2||!video.videoWidth||pending>=(sample?6:3)){
+      if(track.muted||video.readyState<2||!video.videoWidth||pending>=(sample?18:3)){
         if(sample||role==='stream')miss()
         continue
       }
@@ -56,6 +68,7 @@ export function observeWindows(videos:Partial<Record<Monitor,HTMLVideoElement>>,
       canvas.getContext('2d')!.drawImage(video,0,0,width,height)
       pending++
       work=work.then(async()=>{
+        if(stopped)return
         const lines=await model.read(canvas)
         if(!stopped)await read(role,{t,width,height,lines,role,sample:role==='stream'?t:sample?slot:undefined})
       }).catch(()=>fail(role)).finally(()=>{pending--})
@@ -67,7 +80,7 @@ export function observeWindows(videos:Partial<Record<Monitor,HTMLVideoElement>>,
     clearTimeout(timer)
     let limit=0
     await Promise.race([work,new Promise<void>(done=>{
-      limit=window.setTimeout(()=>{miss();done()},120000)
+      limit=window.setTimeout(()=>{miss();done()},300000)
     })])
     clearTimeout(limit)
     stopped=true

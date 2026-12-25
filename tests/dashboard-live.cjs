@@ -43,6 +43,13 @@ async function screens(roles){
   const p=web?await b.newPage({viewport:{width:1440,height:940}}):await b.firstWindow()
   p.setDefaultTimeout(90000)
   p.on('pageerror',e=>console.log('pageerror',e.message.slice(0,140)))
+  if(web&&process.argv.includes('--slow-ocr')){
+    // Simulate a first visit where the OCR worker loads after recording stops.
+    await p.route('**/ocr.js',async route=>{
+      await new Promise(resolve=>setTimeout(resolve,45000))
+      await route.continue()
+    })
+  }
   if(web)await p.goto(target)
   else await b.evaluate(({desktopCapturer},keys)=>{desktopCapturer.getSources=async()=>keys.map(key=>({id:'window:'+key,name:key}))},roles)
   const click=name=>p.getByRole('button',{name,exact:true}).first().click()

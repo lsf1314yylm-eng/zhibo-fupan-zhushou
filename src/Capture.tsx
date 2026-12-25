@@ -4,7 +4,7 @@ import {actions} from './reviewEvidence'
 import {liveScreen,remember} from './browser'
 import {record} from './record'
 import {time,type Marker,type Mode,type Row} from './types'
-import type {Monitor} from './ocr'
+import {observeWindows,prepareMonitor,type Monitor} from './ocr'
 
 type Props={mode:Mode;ocr:boolean;platform:string;onBusy:(v:boolean)=>void;onFinish:(result:{video:string;rows:never[];windowRows:Row[];markers:Marker[];warnings:string[];start:string})=>void}
 const names={dashboard:'数据窗口',ads:'投流后台',stream:'推流软件'}
@@ -28,6 +28,9 @@ export default function Capture({mode,platform,ocr,onBusy,onFinish}:Props){
   const [choosing,setChoosing]=useState(false)
   const warnings=useRef(new Set<string>())
   const active=useRef(false)
+  const monitor=useRef<ReturnType<typeof prepareMonitor>|null>(null)
+  const [status,setStatus]=useState('')
+  const [saving,setSaving]=useState(false)
   const startedAt=useRef<number|undefined>(undefined)
   function detach(role:Monitor){
     const video=videos.current[role]
@@ -42,6 +45,16 @@ export default function Capture({mode,platform,ocr,onBusy,onFinish}:Props){
     active.current=true
     return ()=>{active.current=false;stop.current();roles.forEach(detach)}
   },[ocr])
+  useEffect(()=>{
+    if(!ocr||!supported)return
+    const current=monitor.current=prepareMonitor()
+    const engine=liveScreen({t:0,width:1,height:1,lines:[]},mode,{}).then(()=>true,()=>false)
+    setStatus('正在准备本机识别，可先录制。首次加载期间优先保留每 30 秒的采样。')
+    void Promise.all([current.ready,engine]).then(([model,analysis])=>{
+      if(monitor.current===current)setStatus(model&&analysis?'本机 OCR 已就绪':'识别资源加载不完整，采样时会重试。慢网建议使用离线版。')
+    })
+    return ()=>{current.model.close();monitor.current=null}
+  },[mode,ocr,supported])
   function warn(text:string){
     warnings.current.add(text)
     setError(text)
@@ -77,7 +90,7 @@ export default function Capture({mode,platform,ocr,onBusy,onFinish}:Props){
       const video=preview.current!
       video.srcObject=stream
       await video.play()
-      const observe=ocr&&attached.length?(await import('./ocr')).observeWindows:undefined
+      const observe=ocr&&attached.length?monitor.current:null
       const now=new Date()
       const start=new Date(now.getTime()-now.getTimezoneOffset()*60000).toISOString().slice(0,19)
       const started=performance.now()
@@ -87,7 +100,7 @@ export default function Capture({mode,platform,ocr,onBusy,onFinish}:Props){
       stream.getVideoTracks()[0].onended=rec.stop
       if(observe){
         const states:Record<Monitor,object>={dashboard:{},ads:{},stream:{}}
-        stopReading=observe(videos.current,started,async(role,frame)=>{
+        stopReading=observeWindows(observe,videos.current,started,async(role,frame)=>{
           const result=await liveScreen(frame,mode,states[role])
           states[role]=result.state
           const batch=result.rows.filter(r=>!r.text)
@@ -107,6 +120,7 @@ export default function Capture({mode,platform,ocr,onBusy,onFinish}:Props){
       timer=window.setInterval(()=>tick(Math.floor((performance.now()-started)/1000)),500)
       const blob=await rec.file
       clearInterval(timer)
+      setSaving(true)
       const drain=stopReading?.()
       stream.getTracks().forEach(track=>track.stop())
       roles.forEach(detach)
@@ -126,12 +140,13 @@ export default function Capture({mode,platform,ocr,onBusy,onFinish}:Props){
       await stopReading?.()
       roles.forEach(detach)
       stream?.getTracks().forEach(t=>t.stop())
-      setBusy(false);setSharing(false);onBusy(false)
+      setSaving(false);setBusy(false);setSharing(false);onBusy(false)
     }
   }
   return <section className="box capture-web">
     <h2><MonitorPlay/>{platform} · 录制直播窗口</h2>
     <p>{supported?'先连接有权使用的后台，再选择直播窗口并勾选共享音频。长场次会占用本机内存，录制期间请保持网页和来源窗口打开。':'此浏览器不支持窗口共享。请使用电脑版 Chrome 或 Edge，或从「导入录像」开始。'}</p>
+    {ocr&&status&&<p role="status">{saving?"录制已结束，正在写入识别记录。请保持页面打开。":status}</p>}
     {error&&<p role="alert">{error}</p>}
     {ocr&&!sharing&&<div className="monitor-setup">
       {roles.filter(k=>mode==='own'||k==='dashboard').map(role=><div key={role} className="aux-share">
@@ -151,7 +166,7 @@ export default function Capture({mode,platform,ocr,onBusy,onFinish}:Props){
       {reading?.rows.filter(r=>r.comment).slice(-4).map((r,i)=><p key={i}>{r.comment}</p>)}
     </div>}
     </div>
-    {sharing?<><p>正在录制 · {time(duration)} · {sound?'包含共享声音':'未共享声音'} · 已记 {markers.current.length} 个动作</p>
+    {saving?null:sharing?<><p>正在录制 · {time(duration)} · {sound?'包含共享声音':'未共享声音'} · 已记 {markers.current.length} 个动作</p>
       {Object.entries(actions).filter(([role])=>mode==='own'||role==='主播').map(([role,labels])=>
         <div key={role} className="filters">{role}{labels.map(label=><button key={label} onClick={()=>markers.current.push({role,label,t:duration,detail:''})}>{label}</button>)}</div>)}
       <button className="primary" onClick={()=>stop.current()}><Square/>结束录制并复盘</button></>:
