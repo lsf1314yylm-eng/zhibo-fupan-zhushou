@@ -1,10 +1,10 @@
 # 逐刻使用说明与部署指南
 
-[打开网页版](https://zhuke-live-review.turfycello64.chatgpt.site/) · [项目主页](https://github.com/lsf1314yylm-eng/zhibo-fupan-zhushou) · [下载源码](https://github.com/lsf1314yylm-eng/zhibo-fupan-zhushou/archive/refs/heads/main.zip) · [查看演示](https://github.com/lsf1314yylm-eng/zhibo-fupan-zhushou/blob/main/docs/demo.mp4)
+[打开网页版](https://zhuke-live-review.turfycello64.chatgpt.site/) · [项目主页](https://github.com/lsf1314yylm-eng/zhibo-fupan-zhushou) · [下载源码](https://github.com/lsf1314yylm-eng/zhibo-fupan-zhushou/archive/refs/heads/main.zip) · [在线播放演示](https://lsf1314yylm-eng.github.io/zhibo-fupan-zhushou/)
 
 ## 1. 第一次使用
 
-建议用桌面版 Edge 或 Chrome 普通窗口。**无需注册、无需 API Key**。想先看结果可以使用内置合成摄影课，这条路径已附带带时间戳的话术和经营数据。想验证模型，请用下方的纯录像入口。
+建议用桌面版 Edge 或 Chrome 普通窗口。**无需注册、无需 API Key**。想先看结果可以使用内置合成摄影课，这条路径已附带逐句时间戳的话术和经营数据。想验证模型，请用下方的纯录像入口。
 
 | 要验证的内容 | 操作 | 可以检查的结果 |
 | --- | --- | --- |
@@ -20,7 +20,7 @@
 
 1. **核对授权和场次**。自家场次用有权处理的录像、字幕和本场后台导出。同行场次选择「同行」模式，仅处理有权使用的公开内容。先删去姓名、手机号、账号、收货信息等无关字段。
 2. **导入录像**。优先用浏览器可播放的 H.264/AAC MP4，也可用兼容的 WebM。选择文件即可开始处理音轨。只需文字时可先保存转写。首次使用须联网取得模型，全部能力约需 1.5 GB 下载，受带宽、浏览器缓存与设备性能影响。初稿可能被后续中文模型校准。
-3. **补充数据**。用「添加数据文件」导入 CSV、XLSX、带时间戳字幕或逐刻 JSON。另见[字段模板](https://raw.githubusercontent.com/lsf1314yylm-eng/zhibo-fupan-zhushou/main/public/template.csv)和[平台格式说明](平台接入.md)。每行明确时间和统计周期。保留区间流量、累计流量、支付时刻的原始口径。表头不匹配时手动绑定列，先看导入预检。
+3. **补充数据**。用「添加数据文件」导入 CSV、XLSX、带时间戳的 SRT、VTT 字幕或逐刻 JSON。另见[字段模板](https://raw.githubusercontent.com/lsf1314yylm-eng/zhibo-fupan-zhushou/main/public/template.csv)和[平台格式说明](平台接入.md)。每行明确时间和统计周期。保留区间流量、累计流量、支付时刻的原始口径。表头不匹配时手动绑定列，先看导入预检。
 4. **校准时间**。用录像里可核对的同一事件对齐。若表格第 125 秒的事件在录像第 120 秒发生，给该表填 −5 秒。再抽查靠近结尾的一个事件，排除剪辑造成的漂移。已生成的场次可点「补传与校准」。
 5. **识别与核对**。启用本地 AI 和画面识别，必要时框定弹幕与数字区域。导入字幕或已有话术优先。生成报告后，先检查来源和覆盖范围，再从异常片段回看前后文。口音、音乐、遮挡、滚动和数字重叠可能造成错误，在「同步回放」里用「校对」修改原话，保存后重算。需要重新运行千问时进入「补传与校准」。
 6. **安排下一场**。从问题对应的原话和评论提炼一项改变，分配负责人，约定验证指标。例如把交付说明提前到报价之前，随后比较同一销售环节的离开强度、价格异议和订单。到「话题库」关联实际复用场次和片段，保存人工结论。可用「导出 PDF」留存当前报告。

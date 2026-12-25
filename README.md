@@ -2,7 +2,7 @@
 
 **老板看到成交变少，第一步该查投流，还是回看主播的报价？** 逐刻把主播原话、弹幕、进出人数、投流消耗和支付记录放在同一条时间线上，帮助知识付费和教育团队定位值得回看的几分钟，找到下一场可以验证的改进动作。
 
-[直接使用网页版](https://zhuke-live-review.turfycello64.chatgpt.site/)　·　[使用说明与部署](docs/guide.md)　·　[演示视频](docs/demo.mp4)　·　[下载源码 ZIP](https://github.com/lsf1314yylm-eng/zhibo-fupan-zhushou/archive/refs/heads/main.zip)　·　[平台接入与授权](docs/platform-access.md)
+[直接使用网页版](https://zhuke-live-review.turfycello64.chatgpt.site/)　·　[使用说明与部署](docs/guide.md)　·　[在线播放演示](https://lsf1314yylm-eng.github.io/zhibo-fupan-zhushou/)　·　[下载源码 ZIP](https://github.com/lsf1314yylm-eng/zhibo-fupan-zhushou/archive/refs/heads/main.zip)　·　[平台接入与授权](docs/platform-access.md)
 
 ![逐刻经营诊断页面。合成样本中，报价后的进场减少，成交集中出现。](docs/overview.png)
 

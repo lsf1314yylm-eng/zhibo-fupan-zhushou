@@ -1,6 +1,6 @@
 # 逐刻 · 可复验的演示记录
 
-[在线使用](https://zhuke-live-review.turfycello64.chatgpt.site/) · [下载演示 MP4](https://raw.githubusercontent.com/lsf1314yylm-eng/zhibo-fupan-zhushou/main/docs/demo.mp4) · [复验环境与命令](guide.md)
+[在线使用](https://zhuke-live-review.turfycello64.chatgpt.site/) · [分章节播放](https://lsf1314yylm-eng.github.io/zhibo-fupan-zhushou/) · [下载演示 MP4](https://raw.githubusercontent.com/lsf1314yylm-eng/zhibo-fupan-zhushou/main/docs/demo.mp4) · [复验环境与命令](guide.md)
 
 **样本全部为合成数据。** 视频长 1 分 33 秒，录自桌面 Edge 访问公开网页版时的真实操作。视频无旁白，底部有步骤字幕。剪去了等待，并对部分转写和模型加载过程加速。两次运行互相独立。
 
