@@ -17,7 +17,7 @@ pydist.mkdir(exist_ok=True)
 for name in ["pyodide.mjs","pyodide.asm.js","pyodide.asm.wasm","python_stdlib.zip","pyodide-lock.json"]:
     shutil.copyfile(Path("node_modules/pyodide")/name,pydist/name)
 with ZipFile(pydist/"review.zip","w",ZIP_DEFLATED) as bundle:
-    for name in ("web","ingest","analysis","topics","video","quality","platform_feed"):
+    for name in ("web","ingest","analysis","topics","video","quality","platform_feed","workbook"):
         bundle.write("engine/"+name+".py",name+".py")
     for name in ("openpyxl","et_xmlfile","defusedxml"):
         dep=importlib.metadata.distribution(name)
@@ -48,3 +48,16 @@ print('Prepared Python analysis, demo and local speech recognition')
 prepare_ocr.build(dist/'ocr')
 prepare_sense.build(dist/'sense')
 prepare_qwen.build(dist/'qwen')
+
+
+# Version the opt-in offline shell by the exact static build.
+import hashlib
+inventory = sorted(p for p in dist.rglob('*') if p.is_file() and p.name!='offline-worker.js')
+digest = hashlib.sha256()
+for file in inventory:
+    digest.update(file.relative_to(dist).as_posix().encode())
+    digest.update(hashlib.sha256(file.read_bytes()).digest())
+assets = ['/'+p.relative_to(dist).as_posix() for p in inventory]
+worker = Path('offline-worker.template.js').read_text('utf8')
+(dist/'offline-worker.js').write_text(worker.replace('__BUILD_ID__','zhuke-static-'+digest.hexdigest()[:16])
+                                   .replace('__ASSET_URLS__',json.dumps(assets)),encoding='utf8')

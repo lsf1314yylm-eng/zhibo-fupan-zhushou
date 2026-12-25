@@ -80,6 +80,9 @@ def rebuild(p):
 def run(raw):
     p=json.loads(raw)
     a=p['action']
+    if a=='workbook':
+        import workbook,base64
+        return base64.b64encode(workbook.export(p)).decode('ascii')
     if a=='parse':
         return parse(p)
     if a=='mask':

@@ -13,6 +13,12 @@ function run<T>(action:string,payload:object,files:File[]=[]):Promise<T>{
     worker.onmessage=({data})=>{
       const job=jobs.get(data.id)
       jobs.delete(data.id)
+      if(data.reset){
+        worker?.terminate()
+        worker=undefined
+        for(const pending of jobs.values())pending.reject(Error(data.error))
+        jobs.clear()
+      }
       if(data.error) job?.reject(Error(data.error))
       else job?.resolve(data.result)
     }
@@ -71,6 +77,8 @@ export async function previousWork(room:HistoryItem,list:HistoryItem[]){
   const items=(await book(prior.id)).plans?.filter(p=>!p.verdict)
   if(items?.length)return {id:prior.id,title:prior.title,items}
 }
+// An oversized File can exceed IndexedDB quota even when the compact report fits.
+const playback=new Map<string,File>()
 async function entry(id:string){
   const data=id==='demo'?await demo:await read<Entry>('session-'+id)
   if(!data) throw Error('该场次已被删除，请刷新页面')
@@ -81,6 +89,7 @@ async function entry(id:string){
     Object.assign(data,result,{ai:'rules',insights:[],warnings:[...result.warnings,'已按销售片段重新整理历史场次。可在补传与校准中重新运行千问。']})
     await write({['session-'+id]:data})
   }
+
   return data
 }
 const base=(s:Entry,mode=s.mode)=>({mode,rows:s.rows,duration:s.duration})
@@ -95,7 +104,8 @@ async function get(id:string,step=30,compare=false,publicOnly=false):Promise<Ses
   }
   if(currentId!==id){
     if(currentUrl) URL.revokeObjectURL(currentUrl)
-    currentUrl=s.media?URL.createObjectURL(s.media):''
+    const file=s.media??playback.get(id)
+    currentUrl=file?URL.createObjectURL(file):''
     currentId=id
   }
   const {tables,media,items,observations,edits,...data}=s
@@ -122,17 +132,27 @@ function pick(kind:'video'|'table'):Promise<string[]>{
   })
 }
 async function durationOf(file:File){
+  if(!file.size)throw Error('录像文件为空，请确认已录制完成。')
+  let timer:number|undefined
   const el=document.createElement('video')
   el.preload='metadata'
   el.src=URL.createObjectURL(file)
   try{
     return await new Promise<number>((resolve,reject)=>{
+      timer=window.setTimeout(()=>reject(Error('读取录像时长超时，请检查录像是否完整，或使用桌面版自动修复录屏索引。')),25000)
       const done=()=>{if(Number.isFinite(el.duration)&&el.duration>0) resolve(el.duration)}
       el.onerror=()=>reject(Error('浏览器无法播放该录像，请换用 MP4（H.264 + AAC）或只导入表格。'))
-      el.onloadedmetadata=()=>{if(!Number.isFinite(el.duration)) el.currentTime=1e9;else done()}
+      el.onloadedmetadata=()=>{if(!Number.isFinite(el.duration)||el.duration<=0){
+        el.currentTime=1e9
+        void import('mediabunny').then(async({Input,ALL_FORMATS,BlobSource})=>{
+          const source=new Input({formats:ALL_FORMATS,source:new BlobSource(file)})
+          try{const n=await source.computeDuration();if(n>0&&Number.isFinite(n))resolve(n)}
+          finally{source.dispose()}
+        }).catch(()=>{})
+      }else done()}
       el.ondurationchange=done
     })
-  }finally{URL.revokeObjectURL(el.src)}
+  }finally{clearTimeout(timer);URL.revokeObjectURL(el.src)}
 }
 export type SpeechView={status:string;rows:Row[];draft:boolean;seconds:number;duration:number;ready:boolean}
 let showSpeech:(value?:SpeechView)=>void=()=>{}
@@ -207,7 +227,7 @@ export async function simulatePlatform(platform:string,packet:object,mode:Mode){
 }
 async function sources(input:Input){
   const old=input.id?await entry(input.id):undefined
-  const media=selected.get(input.video)??old?.media
+  const media=selected.get(input.video)??old?.media??playback.get(input.id??'')
   const tables=input.files.map(({path})=>{
     const file=selected.get(path)??old?.tables[old.files.findIndex(f=>f.path===path)]
     if(!file) throw Error('请重新选择数据文件。')
@@ -293,7 +313,21 @@ async function processInput(input:Input):Promise<Session>{
     mode,duration,rows,warnings,edits,markers:allMarkers,observations:input.ocr?observations:[]
   })
   const s:Entry={...result,id,title,mode,platform,start,markers,media,tables,files,observations,edits,regions,step:30,insights:[],ai:'rules'}
-  const save=async()=>write({['session-'+id]:s,history:[meta(s),...(await history()).filter(h=>h.id!==id)]})
+  let compact=false
+  const save=async()=>{
+    const list=[meta(s),...(await history()).filter(h=>h.id!==id)]
+    const persist=(value:Entry)=>write({['session-'+id]:value,history:list})
+    if(!compact){
+      try{await persist(s);playback.delete(id);return}
+      catch(e){
+        if(!media||!(e instanceof Error)||!(/存储空间/.test(e.message)||['QuotaExceededError','DataCloneError','UnknownError'].includes(e.name)))throw e
+        compact=true
+      }
+    }
+    const warning='本机空间不足，未保存录像。报告和话题库已保留，刷新后请重新关联原片。'
+    await persist({...s,media:undefined,warnings:[...s.warnings,warning]})
+    playback.set(id,media!)
+  }
   if(media&&input.offline&&input.qwen!==false&&s.rows.some(r=>r.text)){
     // Keep the transcript and the library even if loading the model exhausts browser memory.
     s.warnings=[...result.warnings,'千问复盘尚未完成，可在「补传与校准」重试。']
@@ -337,10 +371,11 @@ export async function correct(id:string,row:Row,value:string){
   delete target.stage
   const extra=(await book(id)).markers??[]
   const result=await run<Analysis>('rebuild',{...base(s),warnings:s.warnings,markers:[...(s.markers??[]),...extra]})
-  await write({['session-'+id]:{...s,...result,edits,insights:[],ai:'rules'}})
+  await write({['session-'+id]:{...s,...result,edits,cloud:undefined,insights:[],ai:'rules'}})
   return get(id)
 }
 export async function removeSession(id:string){
+  playback.delete(id)
   if(id==='demo')return
   await write({['session-'+id]:undefined,['book-'+id]:undefined,history:(await history()).filter(h=>h.id!==id)})
 }
@@ -390,6 +425,17 @@ window.review={
     return run<Bin>('range',{...base(s,publicOnly?'peer':s.mode),t,end})
   },
   async exportPDF(){window.print();return true},
+  async saveCloud(id,note){
+    const s=await entry(id)
+    await write({['session-'+id]:{...s,cloud:note}})
+  },
+  async exportWorkbook(id,title){
+    const s=await entry(id)
+    const result=await run<string>('workbook',{...base(s),title,platform:s.platform,start:s.start,report:s.report})
+    const bytes=Uint8Array.from(atob(result),v=>v.charCodeAt(0))
+    download(title+' · 运营投流.xlsx',new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'}))
+    return true
+  },
   async exportLedger(title,csv){download(title+' · 分钟明细.csv',new Blob(['\uFEFF',csv],{type:'text/csv;charset=utf-8'}));return true},
   async template(){
     const response=await fetch('/template.csv')

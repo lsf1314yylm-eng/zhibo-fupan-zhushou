@@ -34,6 +34,7 @@ export type Report = {
   diagnosis?:Diagnosis|null
 }
 export type Session = HistoryItem & {
+  cloud?:import('./CloudReview').CloudNote
   briefs?:Briefing[]
   regions?:import('./Regions').RegionsConfig
   ai?:'local'|'cloud'|'rules'
@@ -64,6 +65,8 @@ declare global {
       process:(options:Input)=>Promise<Session>
       capture:(action:string,payload?:unknown)=>Promise<unknown>
       exportPDF:(name:string)=>Promise<boolean>
+      saveCloud:(id:string,note:import('./CloudReview').CloudNote)=>Promise<void>
+      exportWorkbook:(id:string,title:string)=>Promise<boolean>
       exportLedger:(title:string,csv:string)=>Promise<boolean>
       template:()=>Promise<boolean>
       onProgress:(callback:(message:string)=>void)=>()=>void

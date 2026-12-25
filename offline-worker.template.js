@@ -1,0 +1,31 @@
+// Only the fixed public build assets are cached. Never intercept user files or API requests.
+const batch = "__BUILD_ID__"
+const assets = __ASSET_URLS__
+const paths = new Set(assets)
+self.addEventListener('install',event=>event.waitUntil((async()=>{
+  const store=await caches.open(batch)
+  let next=0
+  async function fill(){
+    while(next<assets.length){
+      const path=assets[next++]
+      const r=await fetch(path,{cache:'reload'})
+      if(!r.ok||(!path.endsWith('.html')&&r.headers.get('content-type')?.includes('text/html')))throw Error(path)
+      await store.put(path,r)
+    }
+  }
+  await Promise.all([fill(),fill(),fill()])
+  await self.skipWaiting()
+})()))
+self.addEventListener('activate',event=>event.waitUntil((async()=>{
+  for(const key of await caches.keys())if(key.startsWith('zhuke-static-')&&key!==batch)await caches.delete(key)
+  await self.clients.claim()
+})()))
+self.addEventListener('fetch',event=>{
+  const req=event.request, url=new URL(req.url)
+  const path=url.pathname==='/'?'/index.html':url.pathname
+  if(req.method!=='GET'||url.origin!==location.origin||!paths.has(path)||req.headers.has('range'))return
+  event.respondWith((async()=>{
+    const cache=await caches.open(batch)
+    return await cache.match(path)??fetch(req)
+  })())
+})

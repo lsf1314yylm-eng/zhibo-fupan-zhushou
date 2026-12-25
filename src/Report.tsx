@@ -1,8 +1,9 @@
+import {Executive,Pulse} from './Executive'
 import { useState } from 'react'
 import { Quality } from './Quality'
 import { Highlights } from './Highlights'
 import { Owner } from './Owner'
-import { diagnose,events,names,lengthLabel } from './decisions'
+import { events,names,lengthLabel } from './decisions'
 import type { Tracking } from './Plans'
 import { ArrowUpRight, CirclePlay, ListChecks, MessagesSquare, TextQuote, Flag, Layers, ChevronRight, Radio, Users, Eye, ShoppingBag, Wallet, Megaphone, ChartNoAxesCombined, Scissors, BookmarkPlus } from 'lucide-react'
 import { number, time, rankNames, rankValue, quoteAt, trusted, speechLabel, type Row, type Session, type Span, type Metric, type Note } from './types'
@@ -159,6 +160,7 @@ export function Overview({data,seek,changeStep,addNote,showBook,save}:Props & Tr
   const rows=trusted(data)
   const [view,setView]=useState(data.mode==='own'?'经营视角':'运营视角')
   return <div className="stack dashboard">
+    <Executive data={data} seek={seek}/>
     <Owner data={data} seek={seek} save={save} showBook={showBook}/>
     <div className="box stats kpis">
       {stats(data).map(item=>{
@@ -168,6 +170,7 @@ export function Overview({data,seek,changeStep,addNote,showBook,save}:Props & Tr
       {data.mode==='peer' && <div className="peer-note">只分析公开画面和互动。在线净变化不代表离开人数，不推算同行订单和消耗。</div>}
     </div>
     <Highlights data={data} seek={seek}/>
+    <Pulse data={data} seek={seek}/>
     {data.ai==='local' && <section className="box local-insights">
       <div className="section-title"><h2><TextQuote/>本地 AI 话术复盘</h2>
         <small>{speechLabel(data)&&speechLabel(data)+' 转写 · '}千问识别重点 · 点击原话回听</small></div>
@@ -203,7 +206,6 @@ export function Overview({data,seek,changeStep,addNote,showBook,save}:Props & Tr
 }
 
 export function PrintReport({data}:{data:Session}) {
-  const item=diagnose(data)
   const rows=trusted(data)
   const report=data.report
   const d=report.diagnosis
@@ -212,14 +214,13 @@ export function PrintReport({data}:{data:Session}) {
   return <article className="print">
     <h1>{data.title}{data.id==='demo'?'（演示数据）':''}</h1>
     <p>逐刻　/　{data.platform}　/　{data.mode==='own'?'自家复盘':'同行拆解 · 仅公开数据'}　/　{time(data.duration)}　{data.start}</p>
-    <h2>{item.head}</h2>
-    <p>{item.fact} {item.why}</p>
-    <p>{item.role}跟进　{item.action}</p>
-    {events(data).slice(0,3).map(e=><p key={e.kind}>{time(e.t)}　{e.head} · {e.value} / {lengthLabel(e.end-e.t)}　{e.stage}　{e.why}</p>)}
-    {data.mode==='own'&&data.book.plans?.map(p=><p key={p.head+p.t}>{time(p.t)} {p.head} · {names[p.metric]}　{p.verdict?'已验证 · '+p.verdict:p.work?'待验证':'待执行'}</p>)}
+    <Executive data={data}/>
+    <Pulse data={data}/>
     <div className="print-stats">{stats(data).map(item=><span key={item.label}>{item.label}　<b>{item.value}</b></span>)}</div>
     <p>— 表示证据不足。{data.mode==='peer'?'在线净变化为两次公开在线读数之差，无法据此拆分真实进出人数。':'窗口流失强度 = 离开 ÷（段首在线 + 进入），不能追踪同一批人。支付时间不直接归因于话术。'}</p>
     {data.warnings.slice(0,5).map(message=><p key={message}>{message}</p>)}
+    {events(data).slice(0,3).map(e=><p key={e.kind}>{time(e.t)}　{e.head} · {e.value} / {lengthLabel(e.end-e.t)}　{e.stage}　{e.why}</p>)}
+    {data.mode==='own'&&data.book.plans?.map(p=><p key={p.head+p.t}>{time(p.t)} {p.head} · {names[p.metric]}　{p.verdict?'已验证 · '+p.verdict:p.work?'待验证':'待执行'}</p>)}
     {!!data.briefs?.length&&<><h2>重点销售片段</h2>{data.briefs.map(item=><div className="print-item" key={item.t}>
       <b>{time(item.t)}　{item.context}　{item.title}</b>
       <p>{item.quotes.map(q=>q.text).join(' ')}</p>

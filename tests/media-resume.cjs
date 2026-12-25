@@ -31,7 +31,7 @@ async function fixture(t,preview=false){
         const audio=input instanceof Float32Array
         calls.push(audio?'asr':[input.width,input.height])
         input.close?.()
-        const data=calls.length===window.fail?{error:'故意中断'}:audio?
+        const data=(Array.isArray(window.fail)?window.fail.includes(calls.length):calls.length===window.fail)?{error:'故意中断'}:audio?
           {chunks:[{timestamp:[0,1],text:'本机转写'}]}:
           {lines:[{text:'怎么报名 13800000000',box:[1,2,9,10],score:.98}]}
         queueMicrotask(()=>this.onmessage({data}))
@@ -145,7 +145,9 @@ test('ASR uses real PCM decoding and resumes without repeating audio or skipping
     window.fail=fail
     return media.transcribe(new File([wav],'样本.wav',{lastModified:123}),85,()=>{})
   },fail)
-  await assert.rejects(run(2),/故意中断/)
+  // Both the primary model and the same-chunk fallback must fail for an interruption.
+  await assert.rejects(run([2,3]),/故意中断/)
+  assert.deepEqual(await page.evaluate(()=>calls),['asr','asr','asr'])
   await page.reload()
   const rows=await run()
   assert.deepEqual(rows.map(r=>r.t),[0,56,84])

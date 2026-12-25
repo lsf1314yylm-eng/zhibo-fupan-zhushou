@@ -66,7 +66,8 @@ export async function transcribe(file:File,duration:number,message:(s:string)=>v
         let parts:Part[]
         try{parts=await infer(samples)}
         catch(e){
-          if(engine==='Whisper Tiny'||!(e instanceof Error)||!/SenseVoiceSmall|转写进程无法加载|语音转写超时/.test(e.message))throw e
+          signal?.throwIfAborted()
+          if(engine==='Whisper Tiny')throw e
           worker?.terminate()
           worker=undefined
           engine='Whisper Tiny'

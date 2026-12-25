@@ -7,6 +7,9 @@ import { Fragment, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { Activity, ArrowLeft, BookOpen, ChartColumn, ChevronRight, CircleHelp, Clock3, Download, FilePlus2, FileSpreadsheet, Film, Flag, FolderOpen, GitCompareArrows, HardDrive, History, Loader, MonitorPlay, NotebookPen, Plus, Radio, Search, ShieldCheck, TableProperties, Video, X } from 'lucide-react'
 import { basename, time, speechLabel, type HistoryItem, type Input, type Note, type Marker, type ReviewBook, type Session, type Span } from './types'
+import { OfflineReady } from './OfflineReady'
+import { CloudDialog } from './CloudReview'
+import { Cloud } from 'lucide-react'
 import { Overview, PrintReport } from './Report'
 import { Timeline } from './Timeline'
 import { Compare } from './Compare'
@@ -45,6 +48,7 @@ function App(){
   const [message,setMessage]=useState('')
   const [error,setError]=useState('')
   const [printing,setPrinting]=useState(false)
+  const [cloud,setCloud]=useState<'settings'|'review'>()
   const [paused,setPaused]=useState(false)
   const [previousMedia,setPreviousMedia]=useState<File>()
   const [check,setCheck]=useState<Awaited<ReturnType<typeof preview>>>()
@@ -213,6 +217,7 @@ function App(){
         <button className="outline" disabled={locked} onClick={()=>start('capture')}><Radio/>实时采集</button>
         <button className="sample topic-entry port-entry" disabled={locked} aria-current={page==='platforms'} onClick={()=>navigate('platforms')}><Plug/>平台接入</button>
         <button className="sample topic-entry" disabled={locked} aria-current={page==='topics'} onClick={()=>navigate('topics')}><LibraryBig/>话题库</button>
+        <button className="sample" disabled={locked} onClick={()=>setCloud('settings')}><Cloud/>配置 API</button>
         <div className="history-title"><History/>本地场次　{history.length}</div>
         {!!history.length && <label className="history-filter"><Search size={15}/><input aria-label="查找场次" placeholder="名称、平台或日期" value={query} onChange={e=>setQuery(e.target.value)}/></label>}
         <nav>{sessions.map(item=><button key={item.id} disabled={locked} title={[item.title,item.start,time(item.duration)].join(' · ')}
@@ -222,7 +227,7 @@ function App(){
           {!history.length && <small>导入后，场次会保存在这里</small>}
         </nav>
         <button disabled={locked} className="sample" aria-current={!entering && page!=='topics' && data?.id==='demo'} onClick={()=>open('demo')}><BookOpen/>查看演示场次</button>
-        <div className="local"><HardDrive/><div>浏览器本地存储<small>录像与数据留在本机</small></div></div>
+        <OfflineReady/>
       </aside>
       <main inert={!!busy}>
         {error && <div className="alert" role="alert">{error}<button onClick={()=>setError('')}><X/></button></div>}
@@ -329,6 +334,10 @@ function App(){
                 })
               }}>删除本场</button>
               <button className="outline" onClick={()=>start('import',true)}><FilePlus2/>补传与校准</button></>}
+            <button className="outline" disabled={locked} onClick={()=>setCloud('review')}><Cloud/>云端复盘</button>
+            <button className="outline" disabled={locked} onClick={()=>task('正在生成 Excel 工作簿…',async()=>{
+              if(await api.exportWorkbook(data.id,data.title))setMessage('Excel 已导出')
+            })}><FileSpreadsheet/>导出 Excel</button>
             <button className="outline" title="仅导出当前场次报告，不包含私人笔记与对比场次" onClick={download}><Download/>导出 PDF</button>
             {page==='report' && data.id==='demo' && <button className="primary" disabled={locked} onClick={async()=>{
               resetFiles()
@@ -383,6 +392,12 @@ function App(){
         {pauseButton}
       </div></span></div>)}
     </div>
+    {cloud&&<CloudDialog data={data} analyze={cloud==='review'} close={()=>setCloud(undefined)} apply={async note=>{
+      if(!data)return
+      if(data.id!=='demo')await api.saveCloud(data.id,note)
+      setData({...data,cloud:note})
+      navigate('report')
+    }}/>}
     {printing && data && <PrintReport data={data}/>}
   </>
 }

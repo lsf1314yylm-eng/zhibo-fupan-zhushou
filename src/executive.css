@@ -1,0 +1,30 @@
+.executive,.exec-pulse{background:white;border:1px solid #dce7ea;border-radius:14px;padding:18px 21px;break-inside:avoid;color:#163247;overflow-wrap:anywhere}
+.executive{background:linear-gradient(118deg,#f1fcfa,#fff 85%);border-color:#c0e4dd}
+.exec-line,.exec-body{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.executive>.exec-line{font-size:14px;color:#08786d;font-weight:600;margin-bottom:10px}
+.exec-body{align-items:flex-start}
+.exec-body>div{flex:1;min-width:240px}
+.exec-body strong{font-size:21px;line-height:1.5}
+.exec-body p{font-size:14px;line-height:1.55;margin:4px 0}
+.exec-reason,.exec-pulse small{color:#506579}
+.exec-next{margin-top:10px;font-size:14px;line-height:1.6}
+.exec-next b{color:#067568;margin-right:10px}
+.exec-body button{border:1px solid #abd7ce;border-radius:8px;color:#086b63;background:white;font-size:13px;padding:9px 12px}
+.exec-charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(255px,100%),1fr));gap:10px;margin-top:12px}
+.exec-charts>*{display:block;text-align:left;background:#f8fafc;border:1px solid #e5edef;border-radius:9px;padding:8px 12px;color:#17344b;font:inherit;min-width:0}
+.exec-charts button:hover,.exec-body button:hover{border-color:#139280;background:#effaf7}
+.exec-charts .exec-line{font-size:13px;gap:2px}
+.exec-charts svg{display:block;margin:5px 0 2px}
+.exec-charts small{font-size:11px}
+.stage-length{display:grid;grid-template-columns:85px 1fr 76px;gap:16px;font-size:13px;align-items:center;margin-top:10px}
+.stage-length>div{background:#edf3f4;border-radius:4px}.stage-length>div>div{background:#128a7c;height:10px;border-radius:4px}
+header .tools{flex-wrap:wrap;justify-content:flex-end;flex-shrink:1}
+@media print{
+  .executive,.exec-pulse{padding:3mm 4mm;margin:3mm 0;border-radius:2mm}
+  .exec-body strong{font-size:14pt}.exec-body p,.exec-next,.executive>.exec-line{font-size:10pt}
+  .exec-charts{grid-template-columns:repeat(2,minmax(0,1fr));gap:2mm;margin-top:2mm}
+  .exec-charts>*{padding:1.5mm 2.5mm}
+  .exec-charts svg{height:10mm}
+  .exec-charts .exec-line{font-size:9pt}
+  .exec-pulse small{font-size:8pt}
+}
