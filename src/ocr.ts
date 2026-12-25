@@ -69,8 +69,18 @@ export function observeWindows(monitor:ReturnType<typeof prepareMonitor>,videos:
       pending++
       work=work.then(async()=>{
         if(stopped)return
-        const lines=await model.read(canvas)
-        if(!stopped)await read(role,{t,width,height,lines,role,sample:role==='stream'?t:sample?slot:undefined})
+        // Retry the frozen sample, not the live image. Losing t=0 loses every first delta.
+        let lines:Line[]|undefined
+        for(let attempt=0;attempt<3&&!stopped;attempt++){
+          try{
+            lines??=await model.read(canvas)
+            if(!stopped)await read(role,{t,width,height,lines,role,sample:role==='stream'?t:sample?slot:undefined})
+            return
+          }catch(error){
+            if(attempt===2)throw error
+            await new Promise(done=>setTimeout(done,750*(attempt+1)))
+          }
+        }
       }).catch(()=>fail(role)).finally(()=>{pending--})
     }
     timer=window.setTimeout(tick,Math.max(2,(slot+2)*1000-(performance.now()-started)+5))

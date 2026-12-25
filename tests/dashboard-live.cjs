@@ -43,6 +43,11 @@ async function screens(roles){
   const p=web?await b.newPage({viewport:{width:1440,height:940}}):await b.firstWindow()
   p.setDefaultTimeout(90000)
   p.on('pageerror',e=>console.log('pageerror',e.message.slice(0,140)))
+  if(web&&process.argv.includes('--retry-ocr')){
+    let workers=0
+    await p.route('**/ocr.js',route=>++workers<=3?route.abort():route.continue())
+    await p.route('**/ocr/rec.onnx',route=>route.abort(),{times:1})
+  }
   if(web&&process.argv.includes('--slow-ocr')){
     // Simulate a first visit where the OCR worker loads after recording stops.
     await p.route('**/ocr.js',async route=>{

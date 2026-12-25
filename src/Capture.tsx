@@ -109,7 +109,7 @@ export default function Capture({mode,platform,ocr,onBusy,onFinish}:Props){
             warn(names[role]+' · 本次未识别到可用指标，请核对画面中的标签和统计周期。')
           }
           setReading(previous=>({t:frame.t,rows:[...(previous?.rows??[]),...batch].slice(-500)}))
-        },role=>{warn(names[role]+'采集中断，主窗口继续录制。');detach(role)},
+        },role=>warn(names[role]+'本次识别未完成，主窗口继续录制，后续采样将自动重试。'),
         ()=>warn('部分采样因窗口暂停或识别繁忙而跳过，缺失时段不补零。'))
       }
       markers.current=[]

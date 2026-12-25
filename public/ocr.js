@@ -2,7 +2,19 @@ import * as ort from '/ocr/ort.wasm.min.mjs'
 ort.env.wasm.numThreads=1
 ort.env.logLevel='error'
 ort.env.wasm.wasmPaths=new URL('/ocr/',location.href).href
-const open=name=>ort.InferenceSession.create('/ocr/'+name+'.onnx',{executionProviders:['wasm'],logSeverityLevel:3})
+async function resource(name){
+  for(let attempt=0;;attempt++){
+    try{
+      const r=await fetch('/ocr/'+name)
+      if(!r.ok||r.headers.get('content-type')?.includes('text/html'))throw Error('OCR 资源不可用')
+      return await r.arrayBuffer()
+    }catch(error){
+      if(attempt>=2)throw error
+      await new Promise(done=>setTimeout(done,750*(attempt+1)))
+    }
+  }
+}
+const open=async name=>ort.InferenceSession.create(new Uint8Array(await resource(name+'.onnx')),{executionProviders:['wasm'],logSeverityLevel:3})
 let ready
 const canvas=new OffscreenCanvas(1,1)
 const ctx=canvas.getContext('2d',{willReadFrequently:true})
@@ -87,7 +99,7 @@ async function run(session,tensor){
 
 onmessage=async({data:image})=>{
   try{
-    ready??=Promise.all([open('det'),open('rec'),fetch('/ocr/characters.json').then(r=>r.json())])
+    ready??=Promise.all([open('det'),open('rec'),resource('characters.json').then(b=>JSON.parse(new TextDecoder().decode(b)))])
     const [det,rec,chars]=await ready
     const {width,height}=image,scale=960/Math.max(width,height)
     const dim=s=>Math.max(32,Math.round(s*scale/32)*32)
