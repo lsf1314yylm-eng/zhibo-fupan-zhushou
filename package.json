@@ -1,0 +1,29 @@
+{
+  "name": "zhuke-web",
+  "version": "0.5.0",
+  "private": true,
+  "description": "逐刻 · 卖课直播复盘助手",
+  "scripts": {
+    "build": "tsc --noEmit && vite build && python build.py",
+    "test": "node tests/browser.cjs"
+  },
+  "dependencies": {
+    "@wllama/wllama": "2.3.7",
+    "onnxruntime-web": "1.22.0-dev.20250409-89f8206ba4",
+    "echarts": "^6.0.0",
+    "lucide-react": "^0.545.0",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "pyodide": "0.28.3",
+    "@huggingface/transformers": "3.8.1",
+    "mediabunny": "1.66.8",
+    "opencc-js": "1.4.2"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "playwright-core": "^1.55.0",
+    "typescript": "^5.9.3",
+    "vite": "^7.2.0"
+  }
+}

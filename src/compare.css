@@ -1,0 +1,45 @@
+.cmp .box,.cmp-empty {border-radius:12px}
+.cmp-empty {display:grid;justify-items:center;gap:8px;text-align:center;padding:46px 24px;color:#53687c}
+.cmp-empty>svg {width:38px;height:38px;color:var(--brand)}
+.cmp .cmp-a {color:#087e72}
+.cmp .cmp-b {color:#4e61bf}
+.cmp select {border:1px solid #d7e0e8;border-radius:7px;background:white;padding:5px 9px;min-width:0;font-size:13px}
+.cmp .section-title {flex-wrap:wrap;gap:8px}
+.cmp .cmp-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+.cmp .cmp-pair>div {display:flex;align-items:center;gap:14px}
+.cmp .cmp-pair>div>div {min-width:0;flex:1;display:grid;grid-template-columns:minmax(0,1fr);gap:4px}
+.cmp .cmp-pair b {display:grid;place-items:center;border-radius:10px;background:#e5f5f1;font:700 19px "Segoe UI";width:40px;height:40px}
+.cmp .cmp-pair b.cmp-b {background:#edf0ff}
+.cmp .cmp-pair strong,.cmp .cmp-pair small {overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cmp .cmp-pair strong {font-size:16px;line-height:33px}
+.cmp .cmp-pair select {font-weight:600;font-size:14px}
+.cmp .cmp-stats {display:flex;margin-top:16px}
+.cmp .cmp-stats>div {min-width:0;flex:1}
+.cmp .cmp-stats>div+div {border-left:1px solid var(--line);padding-left:clamp(12px,2vw,32px)}
+.cmp .cmp-stats>div>div {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:2px 0;color:#b4bfca}
+.cmp .cmp-stats strong {font:600 clamp(17px,1.62vw,25px)/1.45 "Segoe UI";overflow-wrap:anywhere}
+.cmp .cmp-options,.cmp .cmp-jumps {display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:14px 0 4px}
+.cmp .cmp-options button,.cmp .cmp-jumps button {padding:5px 11px;border-radius:6px;font-size:13px}
+.cmp .cmp-options button {background:#f3f6f8;color:#53687c}
+.cmp .cmp-options button[aria-pressed=true] {background:var(--pale);color:var(--brand);font-weight:600}
+.cmp .cmp-chart {height:clamp(188px,23vh,260px);cursor:crosshair}
+.cmp .cmp-jumps {margin:8px 0 0;gap:12px}
+.cmp .cmp-jumps button,.cmp article button {display:inline-flex;gap:6px;align-items:center;font-weight:600}
+.cmp .cmp-jumps button {border:1px solid var(--line)}
+.cmp .cmp-jumps button:hover {background:#f4f8fb}
+.cmp .cmp-timing {font-size:13px;margin:14px 0;color:#415b71}
+.cmp article {border-radius:9px;padding:13px 16px;background:#f0faf7;overflow-wrap:anywhere}
+.cmp article+article {background:#f4f6ff}
+.cmp article small {margin-left:12px}
+.cmp article p {margin-top:6px}
+.cmp .cmp-table {text-align:right}
+.cmp .cmp-table :is(td,th) {padding:9px clamp(5px,1vw,15px);white-space:normal}
+.cmp .cmp-table th:first-child {text-align:left}
+.cmp .cmp-table tbody th {background:transparent;color:#475c70}
+.cmp .cmp-table td:last-child {font-weight:600}
+@media(max-width:1000px) {
+  .cmp .cmp-pair {gap:12px}
+  .cmp .cmp-stats {display:grid;grid-template-columns:1fr 1fr;row-gap:12px}
+  .cmp .cmp-stats>div:nth-child(odd) {border:0;padding:0}
+  .cmp .cmp-table {font-size:12px}
+}

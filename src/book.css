@@ -1,0 +1,31 @@
+.stack.book-page {grid-template-columns:minmax(0,1.65fr) minmax(330px,1fr);align-items:start}
+.book-page .section-title {flex-wrap:wrap;gap:12px;margin-bottom:14px}
+.book-page .alert {grid-column:1/-1}
+.book-page .search {width:100%;padding:7px 10px;background:#f6f9fb}
+.book-page .search input {width:100%;background:none;min-width:0}
+.book-page progress {accent-color:var(--brand);height:8px;width:72px}
+.book-filters,.book-page label,.note-card>div,.note-card form div {display:flex;align-items:center;gap:10px}
+.book-filters,.note-card {color:#53677a;font-size:13px}
+.book-page input[type=checkbox] {width:16px;height:16px;accent-color:var(--brand);margin:0;cursor:pointer}
+.book-page select,.note-card input,.note-card textarea {padding:6px 10px;border:1px solid var(--line);background:white;border-radius:7px;font:inherit;color:inherit}
+.action-list>div {display:grid;grid-template-columns:60px 1fr auto;align-items:baseline;gap:11px;padding:16px 0;border-top:1px solid var(--line)}
+.action-list label {font-size:13px;color:#3f5974;cursor:pointer}
+.action-list p {font-size:13px;color:#728296;margin-top:4px}
+.action-list .complete b {text-decoration:line-through;color:#8293a2;font-weight:400}
+.action-list .link,.note-card .link {font:13px Consolas,"Microsoft YaHei UI",monospace}
+.book-page .empty .link {margin:12px auto 0}
+.note-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,325px),1fr));gap:12px}
+.note-card {display:flex;flex-direction:column;gap:12px;background:#f6f9fb;border:1px solid #e6edf1;border-radius:10px;padding:16px;overflow-wrap:anywhere}
+.note-card strong {background:#e0f1ec;color:#127768;font-size:12px;border-radius:5px;padding:2px 8px;margin-right:auto}
+.note-card p {color:#273b52;white-space:pre-wrap;flex:1;line-height:1.8}
+.note-card button {flex-shrink:0}
+.note-card .remove {color:#b53421}
+.note-card form {display:grid;gap:10px}
+.note-card textarea {resize:vertical}
+@media(max-width:1360px){.book-page progress {display:none}}
+@media(max-width:1170px){
+  .stack.book-page {grid-template-columns:minmax(0,1.45fr) minmax(300px,1fr)}
+  .book-page .note-card {padding:11px}
+  .action-list>div {grid-template-columns:1fr auto}
+  .action-list>div>div {grid-column:1/-1;grid-row:2}
+}

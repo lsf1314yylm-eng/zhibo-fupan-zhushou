@@ -1,0 +1,64 @@
+.rp-work>.box {border-radius:12px}
+.rp-work .theater {grid-template-columns:minmax(0,1.85fr) minmax(290px,1fr)}
+.rp-work .player video,.rp-work .clock {height:clamp(230px,34vh,480px)}
+.rp-work .clock {background:radial-gradient(ellipse at 50% 125%,#165158,#102c40 56%,#0a1b2c);gap:10px}
+.rp-work .clock strong {letter-spacing:2px;font-size:44px}
+.rp-work .clock div {width:75%}
+.rp-work .rp-controls,.rp-work .rp-controls button,.rp-work .rp-controls label,.rp-work .rp-filter,.rp-work .rp-filter button,
+.rp-work .rp-title,.rp-work .rp-actions,.rp-work .rp-note,.rp-work .rp-clip label,.rp-work .rp-edit,.rp-work .rp-edit>div {display:flex;align-items:center;gap:9px}
+.rp-work .rp-controls {padding:10px 16px 0;color:white;gap:6px;flex-wrap:wrap}
+.rp-work .rp-controls button {height:30px;justify-content:center;min-width:30px;padding:0 6px;border-radius:6px;font-size:11px;gap:4px}
+.rp-work .rp-controls button:nth-child(2) {background:#087e72}
+.rp-work .rp-controls button:hover {color:white;background:#166766}
+.rp-work .rp-controls time {color:#e7f4fa;margin-left:5px}
+.rp-work .rp-controls time span {color:#a2b8c9}
+.rp-work .rp-controls label {margin-left:auto;gap:4px;color:#a3dcd8}
+.rp-work .rp-controls label svg {width:14px}
+.rp-work .rp-controls select {width:110px;background:#12263a;border:0;color:inherit;font-size:13px;cursor:pointer}
+.rp-work .spoken {min-height:45px;overflow-wrap:anywhere}
+.rp-work .chat {max-height:none;height:0;min-height:100%;overflow:hidden}
+.rp-work .chat h2 small {margin-left:auto}
+.rp-work .search {min-width:0;background:#f8fafc}
+.rp-work .search:focus-within {border-color:var(--brand)}
+.rp-work .search input {min-width:0;width:100%;background:none;color:#20384b;font-size:13px}
+.rp-work .rp-filter .search {flex:1}
+.rp-work .rp-filter button {align-items:center;gap:5px;border-radius:7px;padding:6px 9px;background:#f2f5f7;color:#556578;white-space:nowrap}
+.rp-work .rp-filter button[aria-pressed=true] {background:#fff4db;color:#935718}
+.rp-work .rp-feed {flex:1;overflow:auto;margin-top:10px}
+.rp-work .rp-feed button {width:100%;border-radius:6px;gap:9px;padding:8px 5px;align-items:flex-start}
+.rp-work .rp-feed svg,.rp-work .rp-filter button[aria-pressed=true] svg {margin-left:auto;width:14px;height:19px;color:#e99e28;fill:#ffcb64}
+.rp-work .counters {grid-column:1/-1;padding:13px 18px;gap:8px 16px;justify-content:space-between}
+.rp-work .theater>.counters {border-top:1px solid var(--line)}
+.rp-work .counters strong {font-size:12px;color:var(--brand)}
+.rp-work .counters span {white-space:nowrap}
+.rp-work .counters b {font-size:15px;margin-left:4px}
+.rp-work .rp-clip {display:grid;grid-template-columns:1fr auto;align-items:center;gap:13px 10px;font-size:13px;padding:17px 20px}
+.rp-work .rp-title,.rp-work .rp-note,.rp-work .rp-metrics,.rp-work .rp-result {grid-column:1/-1}
+.rp-work .rp-title {justify-content:space-between;flex-wrap:wrap}
+.rp-work .rp-title h2 small {border-radius:5px;background:var(--pale);color:var(--brand);padding:2px 8px}
+.rp-work .rp-clip input {border:1px solid #d8e3e9;border-radius:7px;padding:0 10px;height:35px;min-width:0;color:#1c3045}
+.rp-work .rp-clip label {color:#60758a;white-space:nowrap;gap:7px}
+.rp-work .rp-edit {gap:clamp(10px,2vw,32px)}
+.rp-work .rp-edit input {font:14px Consolas,monospace;width:123px}
+.rp-work .rp-clip input[aria-invalid=true] {border-color:#e8a57b}
+.rp-work .rp-edit button {color:var(--brand);font-size:12px}
+.rp-work .rp-edit button:hover {text-decoration:underline}
+.rp-work .rp-actions button,.rp-work .rp-note button {padding:0 12px;gap:6px;min-height:35px;white-space:nowrap}
+.rp-work .rp-metrics {background:#f3f9f9;border-radius:8px}
+.rp-work .rp-metrics .counters {padding:9px 13px}
+.rp-work .rp-metrics>small {display:block;padding:11px 13px}
+.rp-work .rp-metrics [role=alert] {color:#a14a25;background:#fff6e9;border-radius:8px}
+.rp-work .rp-metrics button {text-decoration:underline}
+.rp-work .rp-result[role=alert] {color:#a14a25}
+.rp-work .rp-note label input {width:110px}
+.rp-work .rp-note>input {flex:1}
+.rp-work .rp-note button,.rp-work .rp-result {color:var(--brand)}
+.rp-work .rp-result {overflow-wrap:anywhere}
+.rp-work .transcript time {flex:none}
+@media(max-width:1150px){
+  .rp-work .rp-controls {gap:2px;padding-inline:9px}
+  .rp-work .rp-clip {padding:15px}
+  .rp-work .rp-actions button {padding:0 8px}
+  .rp-work .rp-edit {gap:12px}
+  .rp-work .counters {gap:6px 10px}
+}

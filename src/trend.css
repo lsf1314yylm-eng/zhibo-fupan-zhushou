@@ -1,0 +1,30 @@
+.trend .scope-tools {margin-left:auto;display:flex;align-items:center;gap:3px}
+.scope-tools button {display:flex;align-items:center;gap:5px;padding:4px 6px;color:#51657b;font-size:12px}
+.scope-tools button:hover {background:#edf4f6;border-radius:6px}
+.trend .legend {gap:7px 14px}
+.trend .legend button {padding:3px 0;white-space:nowrap}
+.trend .legend button:disabled {opacity:1}
+.trend .legend button[aria-pressed=false] {opacity:.8;color:#718397}
+.trend .legend button[aria-pressed=false] i {background:#cdd5dd!important}
+.trend .chart {touch-action:none;cursor:crosshair;user-select:none}
+.trend .selected-range {position:absolute;inset-block:0;border-inline:1px dashed #128d81;background:#1da29318}
+.rail-set {margin:7px 0 0 52px}
+.rail-set>div {position:relative;margin-top:8px}
+.rail-set small {position:absolute;left:-45px;line-height:19px;font-size:11px}
+.stage-rail {height:21px;background:#f3f6f8;border-radius:4px}
+.stage-rail button {position:absolute;font-size:11px;overflow:hidden;white-space:nowrap;text-align:center;border-radius:3px;height:21px;color:#2d65aa;background:#dcecff}
+.stage-rail button.jade {color:#14786e;background:#ccefe8}
+.stage-rail button.plum {color:#7253b2;background:#e9e2fc}
+.stage-rail button.amber {color:#90601b;background:#ffebc2}
+.stage-rail button.coral {color:#b44637;background:#ffddd6}
+.stage-rail button {container-type:inline-size;border-right:1px solid white}
+.stage-rail button span {display:none}
+@container (width >= 48px) {.stage-rail button span:first-child {display:inline}}
+@container (24px <= width < 48px) {.stage-rail button span:nth-child(2) {display:inline}}
+@container (12px <= width < 24px) {.stage-rail button span:last-child {display:inline}}
+.stage-rail button:hover,.stage-rail button:focus-visible {z-index:1;outline:1px solid}
+.signal-rail {background:linear-gradient(#e7edf2,#e7edf2) no-repeat left 8px / 100% 1px}
+.signal-rail button {font-size:11px;letter-spacing:.5px;position:absolute;color:white;line-height:17px;padding:0 5px;border-radius:4px;transform:translateX(-50%)}
+.signal-rail button:not(:disabled):hover {color:white;filter:brightness(.85)}
+.trend-foot {display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:12px;padding-top:10px;border-top:1px solid #edf1f4}
+.trend-foot small {font-size:11px}

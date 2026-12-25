@@ -1,0 +1,91 @@
+.cap-work {
+  --cap-ink: #162d47;
+  --cap-muted: #627489;
+  --cap-line: #dfe6eb;
+  --cap-teal: #087e72;
+  display: grid;
+  gap: 16px;
+  color: var(--cap-ink);
+  font-size: 14px;
+  line-height: 1.55;
+}
+.cap-work *, .cap-work { box-sizing: border-box; min-width: 0; }
+.cap-work .cap-card {
+  padding: 20px;
+  border: 1px solid var(--cap-line);
+  background: #fff;
+  border-radius: 12px;
+  box-shadow: 0 2px 5px #162d4704;
+}
+.cap-work .cap-layout { display: grid; grid-template-columns: minmax(0, 2fr) minmax(240px, 1fr); gap: 16px; align-items: start; }
+.cap-work :is(.cap-toolbar, .cap-tools, .cap-tags, .cap-recovery, h3) { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; }
+.cap-work .cap-toolbar { padding: 15px 20px; }
+.cap-work .cap-toolbar > div { margin-right: auto; }
+.cap-work .cap-toolbar strong { margin-right: 12px; font-size: 16px; }
+.cap-work time { font-variant-numeric: tabular-nums; }
+.cap-work .cap-toolbar time { font-size: 20px; letter-spacing: 1px; margin: 0 8px; }
+.cap-work h3 { font-size: 16px; color: var(--cap-ink); margin: 0 0 16px; }
+.cap-work h4 { font-size: 14px; margin: 12px 0; border-top: 1px solid var(--cap-line); padding-top: 18px; }
+.cap-work small { color: var(--cap-muted); font-size: 12px; }
+.cap-work :is(h3, .cap-tools) > svg { color: var(--cap-teal); }
+.cap-work :is(button, select, input) {
+  height: 36px;
+  padding: 0 12px;
+  margin: 0;
+  background: white;
+  border: 1px solid #d5dfe5;
+  border-radius: 8px;
+  color: var(--cap-ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.cap-work button { display: inline-flex; gap: 6px; align-items: center; justify-content: center; white-space: nowrap; font-weight: 600; }
+.cap-work :is(button, select, input):focus-visible { outline: 3px solid #89d5c9; outline-offset: 2px; }
+.cap-work :is(button, select):disabled { opacity: .55; cursor: default; }
+.cap-work button:not(:disabled):hover, .cap-work button.cap-selected { border-color: var(--cap-teal); color: var(--cap-teal); background: #f0fbf8; }
+.cap-work button.cap-start, .cap-work button.cap-stop { color: white; border: none; background: var(--cap-teal); padding: 0 18px; }
+.cap-work button.cap-stop { background: #b63b38; }
+.cap-work button.cap-start:not(:disabled):hover { background: #06685e; color: white; }
+.cap-work button.cap-stop:not(:disabled):hover { background: #9c2d2a; color: white; }
+.cap-work .cap-markers { display: grid; gap: 12px; padding: 15px 20px; }
+.cap-work :where(.cap-marker-head, .cap-actions, .cap-actions > div, .cap-recent) { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.cap-work .cap-marker-head h3 { margin: 0 4px 0 0; }
+.cap-work .cap-marker-head input { margin-left: auto; width: min(250px, 100%); cursor: text; }
+.cap-work .cap-actions { column-gap: 20px; }
+.cap-work .cap-actions strong { font-size: 13px; color: var(--cap-teal); }
+.cap-work .cap-actions button { height: 32px; padding: 0 10px; }
+.cap-work .cap-recent { border-top: 1px solid var(--cap-line); padding-top: 10px; align-items: baseline; }
+.cap-work .cap-recent ul { flex: 1 1 220px; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 6px 14px; list-style: none; padding: 0; margin: 0; }
+.cap-work .cap-recent li { display: flex; align-items: baseline; gap: 6px; font-size: 13px; }
+.cap-work .cap-recent time { color: var(--cap-teal); font-size: 12px; }
+.cap-work .cap-recent li small { flex: 1; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.cap-work button.cap-refresh { margin-left: auto; border: none; color: var(--cap-teal); height: 28px; }
+.cap-work .cap-source { display: grid; grid-template-columns: 68px 1fr auto; gap: 10px; align-items: center; margin-bottom: 10px; }
+.cap-work .cap-source label { font-size: 13px; font-weight: 600; }
+.cap-work .cap-source select { width: 100%; text-overflow: ellipsis; }
+.cap-work .cap-stage { display: grid; place-items: center; background: #f5f8fa; border: 1px solid var(--cap-line); border-radius: 12px; overflow: hidden; margin: 16px 0; }
+.cap-work .cap-empty { min-height: 220px; display: grid; align-content: center; justify-items: center; gap: 8px; color: var(--cap-muted); font-size: 13px; }
+.cap-work .cap-empty svg { color: var(--cap-teal); }
+.cap-work .cap-empty strong { color: var(--cap-ink); font-size: 15px; }
+.cap-work .cap-frame { position: relative; width: 100%; touch-action: none; user-select: none; cursor: crosshair; overflow: hidden; }
+.cap-work .cap-frame video { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.cap-work .cap-box { position: absolute; border: 2px solid #30ebcc; background: #087e7230; pointer-events: none; }
+.cap-work .cap-box span { position: absolute; top: 0; left: 0; padding: 1px 5px; color: white; background: #07675e; font-size: 11px; white-space: nowrap; }
+.cap-work .cap-tools { margin-bottom: 8px; }
+.cap-work .cap-tools button { margin-left: auto; }
+.cap-work .cap-tags { gap: 6px; }
+.cap-work .cap-tags button { margin-top: 8px; height: 26px; color: var(--cap-teal); background: #edfaf7; border-color: #cbe7e2; }
+.cap-work .cap-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+.cap-work .cap-stats div { border-radius: 10px; background: #f4f8fa; padding: 10px 12px; }
+.cap-work .cap-stats div:first-child { background: #ebf8f5; color: var(--cap-teal); grid-column: 1 / -1; }
+.cap-work .cap-stats strong { display: block; font-size: 21px; overflow-wrap: anywhere; }
+.cap-work .cap-trends > svg { display: block; width: 100%; margin: 8px 0 16px; }
+.cap-work .cap-comment { display: flex; align-items: baseline; gap: 10px; padding: 8px 0; overflow-wrap: anywhere; }
+.cap-work .cap-comment time { color: var(--cap-muted); font-size: 11px; flex-shrink: 0; }
+.cap-work :is(.cap-notice, .cap-alert, .cap-recovery) { padding: 10px 16px; background: #eff7f7; border-radius: 12px; }
+.cap-work :is(.cap-alert, .cap-recovery) { background: #fff5e6; color: #844813; }
+.cap-work .cap-recovery button { margin-left: auto; }
+@media (max-width: 940px) {
+  .cap-work .cap-layout { grid-template-columns: minmax(0, 1fr); }
+}

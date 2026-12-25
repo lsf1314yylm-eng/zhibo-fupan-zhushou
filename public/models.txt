@@ -1,0 +1,8 @@
+PaddlePaddle PP-OCRv5 mobile det & rec (ONNX), Apache-2.0
+https://huggingface.co/PaddlePaddle/PP-OCRv5_mobile_det_onnx
+https://huggingface.co/PaddlePaddle/PP-OCRv5_mobile_rec_onnx
+Qwen2.5-1.5B-Instruct GGUF Q4_K_M, Apache-2.0
+https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF
+License text: /apache-2.0.txt
+Wllama: /qwen/wllama-license.txt
+Whisper tiny: https://huggingface.co/Xenova/whisper-tiny
