@@ -25,11 +25,14 @@ import './dashboard.css'
 import './topics.css'
 import './web.css'
 
+import {GlassHome} from './GlassHome'
+
 const api=window.review
 const blank:Input={mode:'own',platform:'抖音',title:'',start:'',files:[],video:'',ocr:true,offline:true}
 type Page='report'|'replay'|'capture'|'import'|'compare'|'book'|'ledger'|'markers'|'topics'|'platforms'
 
 function App(){
+  const [home,setHome]=useState(true)
   const [data,setData]=useState<Session>()
   const [page,setPage]=useState<Page>('report')
   const [topicReturn,setTopicReturn]=useState(false)
@@ -92,6 +95,7 @@ function App(){
     return ()=>{live=false;clearTimeout(timer)}
   },[page,input.files,input.mode,input.platform,input.start,input.video,input.id,input.ocr,input.regions])
   function navigate(next:Page){
+    setHome(false)
     if(next!=='replay') setTopicReturn(false)
     setPage(next)
     setMessage('')
@@ -207,9 +211,21 @@ function App(){
   }}>{paused?'继续处理':'暂停识别'}</button>
   const currentStep=paused?'已请求暂停 · 当前分段处理完后暂停':busy
   return <>
+    {home&&data&&<GlassHome data={data} locked={locked} setup={()=>start('import')} capture={()=>start('capture')}
+      topics={()=>navigate('topics')} cloud={()=>setCloud('settings')} report={()=>navigate('report')} seek={seek}
+      upload={async()=>{
+        resetFiles()
+        try{
+          const [video]=await api.pick('video')
+          if(video){
+            navigate('report')
+            submit({...blank,video,platform:'其他直播平台',ocr:true})
+          }
+        }catch(e){navigate('report');setError(String(e))}
+      }}/>}
     <div className="shell">
       <aside inert={!!busy}>
-        <div className="brand"><span><Activity size={26}/></span><strong>逐刻</strong><small>经营诊断</small></div>
+        <button className="brand" aria-label="返回首页" disabled={locked} onClick={()=>{navigate('report');setHome(true)}}><span><Activity size={26}/></span><strong>逐刻</strong><small>经营诊断</small></button>
         <select aria-label="切换场次" className="mobile-switch" disabled={locked} value={data?.id} onChange={e=>open(e.target.value)}>
           <option value="demo">演示场次</option>{history.map(h=><option key={h.id} value={h.id}>{h.title}</option>)}
         </select>

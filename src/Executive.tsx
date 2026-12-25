@@ -41,8 +41,8 @@ export function Executive({data,seek}:{data:Session;seek?:(t:number)=>void}){
 }
 
 const tracks=[
-  ['online','在线人数','#087f79'],['enters','进入人次','#2363ad'],['leaves','离开人次','#c45628'],
-  ['orders','支付订单','#814dbe'],['spend','投流消耗','#967218'],['comments','观众评论','#107181']
+  ['online','在线人数','#008675'],['enters','进入人次','#225ddd'],['leaves','离开人次','#de4b30'],
+  ['orders','支付订单','#c88709'],['spend','投流消耗','#bb3079'],['comments','观众评论','#9037cd']
 ] as const
 
 export function Pulse({data,seek}:{data:Session;seek?:(t:number)=>void}){

@@ -2,7 +2,11 @@
 
 [打开网页版](https://zhuke-live-review.turfycello64.chatgpt.site/) · [项目主页](https://github.com/lsf1314yylm-eng/zhibo-fupan-zhushou) · [下载源码](https://github.com/lsf1314yylm-eng/zhibo-fupan-zhushou/archive/refs/heads/main.zip) · [在线播放演示](https://lsf1314yylm-eng.github.io/zhibo-fupan-zhushou/)
 
-## 0.6.0 使用路径
+## 0.7.1 使用路径
+
+从首页点「上传录像」直接开始分析，或点击「开始复盘」补充字幕和经营表。点击首页图表回看在线峰值前 30 秒，点击工作区左上角「逐刻」返回首页。手机可从右上角菜单进入报告、话术库或模型设置。
+
+图表用青绿表示在线，蓝色表示进入，橙红表示离开，金色表示支付，紫色表示评论，玫红表示投流。首页在线和进出分别缩放，线条高度只适合比较同一指标随时间的变化。未采集到的指标留空。
 
 1. 导入一场有权分析的录像，或选择示例资料。把同场的字幕、投流、支付和进出记录一起导入，检查时间偏移和统计周期。
 2. 在「复盘总览」先读经营结果、需要核实的判断与下场建议。点击趋势图回到峰值前 30 秒，核对原话与同期评论。点击「导出 PDF」保留老板版报告。
@@ -94,7 +98,7 @@ python -m http.server 4285 --bind 127.0.0.1 --directory dist
 | 文字检测和识别 | PaddleOCR PP-OCRv5 mobile ONNX，[检测](https://huggingface.co/PaddlePaddle/PP-OCRv5_mobile_det_onnx) e6f4fa85f00e168c862bc462aebca69eef9b3d3d，[识别](https://huggingface.co/PaddlePaddle/PP-OCRv5_mobile_rec_onnx) ed152b8b495f84de93cda5709d768548a9127622 | [prepare_ocr.py](../prepare_ocr.py) |
 | 经营诊断 | [Qwen2.5-1.5B-Instruct-GGUF](https://huggingface.co/Qwen/Qwen2.5-1.5B-Instruct-GGUF)，Q4_K_M，修订 91cad51170dc346986eccefdc2dd33a9da36ead9 | [prepare_qwen.py](../prepare_qwen.py)、[推理逻辑](../src/qwen.ts) |
 
-**密钥配置为零项**。无需 .env、云模型账号、平台 App Secret 或 Cookie。模型在浏览器运行。统计程序计算金额、时间窗、榜单和证据，千问在限定选项中做判断，话题库结合规则和人工审核。千问不可用时可查看已有数据的规则分析，具体以本场状态和警告为准。界面里的平台入口不提供生产账号授权。若另建正式接口服务，应用密钥、刷新凭证和回调验签必须留在服务端，避免写入前端或提交到 Git。
+**本地模式无需密钥**。本地模型在浏览器运行。可选云端复盘使用自己的密钥，配置步骤见上文。统计程序计算金额、时间窗、榜单和证据，千问在限定选项中做判断，话题库结合规则和人工审核。千问不可用时可查看已有数据的规则分析，具体以本场状态和警告为准。界面里的平台入口不提供生产账号授权。若另建正式接口服务，应用密钥、刷新凭证和回调验签必须留在服务端，避免写入前端或提交到 Git。
 
 ### 数据保存和排障
 

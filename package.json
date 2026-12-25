@@ -1,6 +1,6 @@
 {
   "name": "zhuke-web",
-  "version": "0.6.0",
+  "version": "0.7.1",
   "private": true,
   "description": "逐刻 · 卖课直播复盘助手",
   "scripts": {

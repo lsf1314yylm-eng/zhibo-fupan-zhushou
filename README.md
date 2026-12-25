@@ -4,7 +4,9 @@
 
 [直接使用网页版](https://zhuke-live-review.turfycello64.chatgpt.site/)　·　[使用说明与部署](docs/guide.md)　·　[在线播放演示](https://lsf1314yylm-eng.github.io/zhibo-fupan-zhushou/)　·　[下载源码 ZIP](https://github.com/lsf1314yylm-eng/zhibo-fupan-zhushou/archive/refs/heads/main.zip)　·　[平台接入与授权](docs/platform-access.md)
 
-**0.6.0** 新增首屏经营判断、可点击的趋势图、投流与运营 Excel、离线基础包，以及按场授权的 DeepSeek / 智谱复盘。[使用与密钥配置](docs/guide.md)
+**0.7.1**　新版首页支持上传录像、回看峰值和三色趋势。报告包含首屏经营判断、可点击的趋势图、投流与运营 Excel、离线基础包，以及按场授权的 DeepSeek / 智谱复盘。[使用与密钥配置](docs/guide.md)
+
+![逐刻首页，展示合成场次中的在线、进入和离开趋势](docs/home-0.7.png)
 
 ![逐刻经营诊断页面。合成样本中，报价后的进场减少，成交集中出现。](docs/overview.png)
 
@@ -57,7 +59,7 @@
 
 ## 技术与模型
 
-此仓库包含网页版应用、浏览器端分析引擎、模型准备脚本、测试和合成样本。应用包版本为 `zhuke-web@0.6.0`。模型权重由准备脚本和浏览器按需获取。无需云端推理 API Key 或平台密钥。首次完整使用仍需联网下载约 1.5 GB 资源。请使用桌面版 Chrome 或 Edge 普通窗口，并给浏览器保留足够存储空间。
+此仓库包含网页版应用、浏览器端分析引擎、模型准备脚本、测试和合成样本。应用包版本为 `zhuke-web@0.7.1`。模型权重由准备脚本和浏览器按需获取。无需云端推理 API Key 或平台密钥。首次完整使用仍需联网下载约 1.5 GB 资源。请使用桌面版 Chrome 或 Edge 普通窗口，并给浏览器保留足够存储空间。
 
 | 处理步骤 | 实现 |
 | --- | --- |

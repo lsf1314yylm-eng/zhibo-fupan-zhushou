@@ -11,8 +11,8 @@ import { allMarkers } from './reviewEvidence'
 use([LineChart,GridComponent,TooltipComponent,CanvasRenderer])
 
 const lines:Record<Metric,[string,string]> = {
-  online:['在线人数','#078579'],enters:['进入','#4378e6'],leaves:['离开','#ec805c'],
-  comments:['弹幕','#9969d4'],orders:['支付订单','#e6a12e'],spend:['投流消耗','#4c637a'],net:['在线净变化','#158fa7']
+  online:['在线人数','#008675'],enters:['进入','#225ddd'],leaves:['离开','#de4b30'],
+  comments:['弹幕','#9037cd'],orders:['支付订单','#c88709'],spend:['投流消耗','#bb3079'],net:['在线净变化','#40536e']
 }
 
 const phaseColors:Record<string,string> = {
@@ -104,7 +104,7 @@ export function Trend({data,position,seek,changeStep,selection,onSelect,initialL
       series:visible.map(key=>({
         name:lines[key][0],type:'line',yAxisIndex:right && key!=='online'?1:0,
         data:bins.map(bin=>[bin.t,bin[key]]),color:lines[key][1],showSymbol:width/data.step<35 || !bins.some((bin,index)=>index && bin[key]!=null && bins[index-1][key]!=null),
-        symbol:'circle',symbolSize:4,connectNulls:false,lineStyle:{width:1.9},
+        symbol:'circle',symbolSize:4,connectNulls:false,lineStyle:{width:key==='online'?2.7:2.1,color:lines[key][1]},itemStyle:{color:lines[key][1]},emphasis:{focus:'series'},
         areaStyle:key==='online'?{color:new graphic.LinearGradient(0,0,0,1,[{offset:0,color:'#10a39542'},{offset:1,color:'#10a39504'}])}:undefined
       }))
     })
